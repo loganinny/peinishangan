@@ -43,7 +43,6 @@
     gap:10px;flex-wrap:wrap;font-size:13.5px;color:#6B4700}
   .sample-banner strong{color:#8A5B00}
 
-  /* 到期提醒条 */
   .alert-banner{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
     padding:12px 16px;margin-bottom:14px;border-left:5px solid var(--warning)}
   .alert-banner.red{border-left-color:var(--accent);background:#FFF8F5}
@@ -55,6 +54,9 @@
   .alert-chip.red{background:#FFF0EC;border-color:#E8C5B8;color:var(--accent);font-weight:700}
   .alert-chip.yellow{background:#FFF9E5;border-color:#E8CF96;color:var(--warning);font-weight:700}
   .alert-chip.more{color:var(--text-secondary)}
+
+  .alert-banner-foot{margin-top:8px;font-size:12px;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .alert-banner-foot b{color:var(--primary)}
 
   .cash-strip{background:var(--surface);border:1px solid var(--border);border-radius:12px;
     margin-bottom:12px;overflow:hidden;padding:0}
@@ -72,6 +74,20 @@
     font-size:16px;font-weight:700;background:var(--surface-subtle)}
   .cash-total{font-size:14px;font-weight:800;color:var(--primary)}
   .cash-tip{font-size:11.5px;color:var(--text-secondary);max-width:520px;margin-top:8px}
+
+  /* 已还款记录 */
+  .paid-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    background:var(--primary-soft);border:1px solid #BDD8CA;border-radius:8px;padding:8px 12px;
+    font-size:12.5px;color:var(--primary);margin-bottom:10px;font-weight:600;flex-wrap:wrap}
+  .paid-list{display:flex;flex-direction:column;gap:6px}
+  .paid-row{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:var(--surface-subtle);border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px}
+  .paid-row-info{flex:1;min-width:0}
+  .paid-row-name{font-weight:700;font-size:12.5px}
+  .paid-row-meta{font-size:11px;color:var(--text-secondary);margin-top:1px}
+  .paid-row-amt{font-weight:800;font-family:var(--mono);white-space:nowrap}
+  .paid-row-undo{background:#FFF;border:1px solid var(--border);border-radius:6px;
+    padding:4px 8px;font-size:11px;font-weight:700;color:var(--text-secondary);cursor:pointer;white-space:nowrap}
 
   .conclusion-card{background:linear-gradient(180deg,#FFFFFF 0%,#FAFAF6 100%);
     border:1px solid var(--border);border-left:5px solid var(--primary);border-radius:var(--radius);
@@ -104,7 +120,6 @@
   .milestone-name{font-size:13.5px;font-weight:700;color:var(--text)}
   .milestone-desc{font-size:12px;color:var(--text-secondary);margin-top:1px}
 
-  /* 熨平建议 */
   details.smooth-advice{margin-top:14px;padding-top:12px;border-top:1px dashed var(--border)}
   details.smooth-advice summary{cursor:pointer;font-size:13.5px;font-weight:800;color:#8A5B00;list-style:none;
     background:var(--warning-soft);padding:9px 12px;border-radius:8px;border:1px solid #E8CF96}
@@ -183,10 +198,16 @@
   .pill.flex{background:#FDEBD7;color:#9A5A00}
   .pill.urgent-red{background:#FCD5C9;color:var(--accent)}
   .pill.urgent-yellow{background:#FBEFC8;color:var(--warning)}
+  .pill.paid{background:#DDF0E5;color:#1F6E43}
 
   .sub-inst-wrap{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
   .sub-inst-tag{font-size:11px;background:#FFF;border:1px solid var(--border);border-radius:8px;
     padding:3px 8px;color:var(--text)}
+
+  .item-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto}
+  .act-btn-paid{background:var(--primary);color:#FFF;border:none;border-radius:8px;
+    padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;min-height:36px;white-space:nowrap}
+  .act-btn-paid:hover{background:var(--primary-light)}
 
   .table-box{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
   table.m-table{width:100%;border-collapse:collapse;font-size:13px;min-width:800px;background:#FFF}
@@ -208,6 +229,7 @@
   .ev-chip{background:#FFF;border:1px solid var(--border);border-radius:8px;padding:6px 10px;
     display:flex;justify-content:space-between;gap:8px;font-size:12px}
   .ev-chip.is-flex{border-color:#F0D2AE;background:#FFFBF5}
+  .ev-chip.is-paid{border-color:#B8DCC5;background:#F3FAF5}
 
   .month-cards{display:none;flex-direction:column;gap:10px}
   .month-card{background:#FFF;border:1px solid var(--border);border-radius:12px;padding:0;overflow:hidden}
@@ -354,6 +376,8 @@
 
     .item-card{flex-direction:column;align-items:stretch;gap:10px;padding:12px}
     .item-amount{text-align:left;font-size:15px}
+    .item-actions{flex-direction:row;width:100%;justify-content:flex-end;align-items:center}
+    .act-btn-paid{min-height:42px;font-size:13px;padding:8px 14px}
     .act-col{flex-direction:row;width:100%;min-width:0}
     .act-btn{flex:1;min-height:42px;font-size:13px}
     .item-title{font-size:14px}
@@ -377,6 +401,7 @@
     .footer-actions .btn.danger{min-width:100%}
 
     .smooth-month li{font-size:12px}
+    .paid-summary{font-size:12px;padding:7px 10px}
   }
 
   @media (max-width:400px){
@@ -485,7 +510,7 @@
         <div class="card-head">
           <div>
             <div class="card-title" id="payoffTitle">债务清零排期</div>
-            <div class="card-desc">红色=3天内到期 · 黄色=7天内到期 · 可协商标"可协商"</div>
+            <div class="card-desc">临期可点“确认已还”，从期初现金扣除并跳过该次推演</div>
           </div>
         </div>
         <div id="payoffList" class="stack"></div>
@@ -535,6 +560,7 @@
             <li>房贷月供计入支出，<b>但永远不计入“非房贷债务清零”目标</b>；</li>
             <li>等额本息按你填的月供；等额本金、先息后本按本金和年利率推算；</li>
             <li><b>可协商债务</b>（朋友借款等）照常计入现金流出，但出现缺口时单独标为“可协商”，不当作硬性违约压力；</li>
+            <li><b>点“确认已还”</b>：这笔钱从期初现金扣掉，未来不再重复扣，债务照常减少；</li>
             <li>不计罚息、违约金、提前还款。</li>
           </ul>
         </div>
@@ -761,9 +787,11 @@
               </div>
               <div class="cash-total">合计 <span class="mono" id="cashSum">¥0</span></div>
             </div>
-            <div class="cash-tip">只填“现在能动用的钱”，它不是一笔流水，而是还款推演的起点。</div>
+            <div class="cash-tip">只填“现在能动用的钱”，它不是一笔流水，而是还款推演的起点。点“确认已还”会从这里扣减。</div>
           </div>
         </details>
+
+        <div id="paidRecordsBox"></div>
 
         <div id="ledgerList" class="stack"></div>
       </div>
@@ -828,7 +856,7 @@
 </div>
 
 <div class="modal-bg" id="reminderModal">
-  <div class="modal-box" style="max-width:520px;">
+  <div class="modal-box" style="max-width:560px;">
     <div class="card-head">
       <div class="card-title" id="reminderTitle">⏰ 明日还款提醒</div>
       <button type="button" class="btn" data-act="close-reminder">关闭</button>
@@ -836,7 +864,6 @@
     <div id="reminderBody"></div>
     <div class="modal-foot">
       <button type="button" class="btn" data-act="close-reminder">稍后处理</button>
-      <button type="button" class="btn-primary" style="width:auto;padding:9px 20px;margin-top:0;" data-act="close-reminder">我知道了</button>
     </div>
   </div>
 </div>
@@ -848,18 +875,14 @@
       <button type="button" class="btn" data-act="close-glossary">关闭</button>
     </div>
     <dl>
+      <div class="glossary-item"><dt>确认已还</dt><dd>表示这笔钱已经从手头现金里付出去了。点击后系统会从期初现金扣除该笔金额，并把这次还款从未来推演中移除（债务照常减少）。可在账本页“已还款记录”里撤销。</dd></div>
       <div class="glossary-item"><dt>硬缺口</dt><dd>现金为负，且把可协商债务全部延后后仍然为负。这部分是真正必须筹措的钱。</dd></div>
       <div class="glossary-item"><dt>可协商缺口</dt><dd>现金为负，但主要是柔性债务（朋友借款等）造成的。可以通过协商展期缓解，不算硬性违约压力。</dd></div>
       <div class="glossary-item"><dt>刚性债务</dt><dd>信用卡、消费贷、分期等必须按时还的债务，是“上岸”的核心目标。</dd></div>
       <div class="glossary-item"><dt>柔性债务</dt><dd>欠朋友、亲戚等可协商的钱。照常计入现金流出，但出现缺口时单独标记。</dd></div>
       <div class="glossary-item"><dt>到期提醒</dt><dd>个人借贷提前 30 天标黄、7 天标红；信用卡提前 7 天标黄、3 天标红；任意债务还款前一天弹窗提醒。</dd></div>
       <div class="glossary-item"><dt>熨平峰谷</dt><dd>对有缺口的月份，通过协商展期、信用卡分期/临时额度、调整扣款日等方式，把峰值压力挪到平缓月份。</dd></div>
-      <div class="glossary-item"><dt>等额本息</dt><dd>每期还款额固定，前期利息多、本金少。</dd></div>
-      <div class="glossary-item"><dt>等额本金</dt><dd>每期还的本金固定，利息随剩余本金递减，月供逐月下降。</dd></div>
-      <div class="glossary-item"><dt>先息后本</dt><dd>每期只还利息，最后一期一次性还全部本金。前期压力小，末期压力大。</dd></div>
-      <div class="glossary-item"><dt>剩余本金</dt><dd>还没还的本金总额。不填时按“每期金额 × 剩余期数”估算。</dd></div>
       <div class="glossary-item"><dt>信用卡负债口径</dt><dd>填了可用额度：总额度 − 可用额度；没填：本期应还 + 待出账单。信用卡分期已含在已用额度内，不重复计算；未覆盖的差额会并入“待出账单”一起还清。</dd></div>
-      <div class="glossary-item"><dt>债务清零日</dt><dd>刚性非房贷债务全部还完的日期。</dd></div>
       <div class="glossary-item"><dt>期初现金</dt><dd>今天手里能动用的钱，是还款推演的起点，不是一笔流水账。</dd></div>
     </dl>
   </div>
@@ -875,6 +898,7 @@ const REMINDER_SHOWN_KEY = 'peinishangan_reminder_shown';
 
 const INITIAL_DATA = {
   cashByMember: { '本人': 0, '配偶': 0 },
+  paidRecords: [],
   items: [
     { id:'i1', member:'本人', kind:'income', name:'收入1（示例）', freq:'monthly', amount:30000, day:1 },
     { id:'i2', member:'本人', kind:'income', name:'收入2（示例）', freq:'monthly', amount:6500, day:1 },
@@ -965,6 +989,15 @@ function loadDb() {
         '本人': Number(p?.cashByMember?.['本人']) || 0,
         '配偶': Number(p?.cashByMember?.['配偶']) || 0
       },
+      paidRecords: Array.isArray(p?.paidRecords) ? p.paidRecords.map(r => ({
+        key: String(r.key || ''),
+        itemId: String(r.itemId || ''),
+        date: String(r.date || ''),
+        amount: Number(r.amount) || 0,
+        name: String(r.name || ''),
+        member: String(r.member || '本人'),
+        paidAt: String(r.paidAt || '')
+      })) : [],
       items: Array.isArray(p?.items) ? p.items.map(normalizeItem) : JSON.parse(JSON.stringify(INITIAL_DATA.items))
     };
     out.isSample = typeof p.isSample === 'boolean' ? p.isSample : looksLikeSample(out);
@@ -990,6 +1023,7 @@ let editingId = null;
 let extendingId = null;
 let expandedMonthKey = null;
 let currentAlerts = [];
+let currentSim = null;
 
 function save() {
   db.isSample = looksLikeSample(db) && (db.cashByMember['本人'] || 0) === 0 && (db.cashByMember['配偶'] || 0) === 0;
@@ -1041,6 +1075,10 @@ const REPAY_LABELS = {
 };
 function repayLabel(m) { return REPAY_LABELS[m] || '等额本息'; }
 function monthlyRate(apr) { return n(apr) / 100 / 12; }
+
+function paidKeyOf(itemId, date, name) {
+  return `${itemId}__${date}__${name}`;
+}
 
 /* ============================================================
    核心计算
@@ -1256,14 +1294,46 @@ function getFilteredItems() {
   const member = document.getElementById('memberFilter').value;
   return db.items.filter(i => member === 'ALL' || i.member === member);
 }
-function getStartCash() {
+function getRawStartCash() {
   const member = document.getElementById('memberFilter').value;
   if (member === 'ALL') return n(db.cashByMember['本人']) + n(db.cashByMember['配偶']);
   return n(db.cashByMember[member]);
 }
 
 /* ============================================================
-   到期提醒（新增）
+   已还款
+   ============================================================ */
+function getPaidRecordsForCurrentView() {
+  const member = document.getElementById('memberFilter').value;
+  return (db.paidRecords || []).filter(r => member === 'ALL' || r.member === member);
+}
+
+function markAsPaid(itemId, date, amount, name, member) {
+  const key = paidKeyOf(itemId, date, name);
+  if (!Array.isArray(db.paidRecords)) db.paidRecords = [];
+  db.paidRecords = db.paidRecords.filter(r => r.key !== key);
+  db.paidRecords.push({
+    key, itemId, date,
+    amount: n(amount),
+    name,
+    member: member || '本人',
+    paidAt: fmtDate(new Date())
+  });
+  save();
+  render();
+  const modal = document.getElementById('reminderModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function undoPaid(key) {
+  if (!Array.isArray(db.paidRecords)) return;
+  db.paidRecords = db.paidRecords.filter(r => r.key !== key);
+  save();
+  render();
+}
+
+/* ============================================================
+   到期提醒
    ============================================================ */
 function getUpcomingAlerts() {
   const today = new Date();
@@ -1271,6 +1341,7 @@ function getUpcomingAlerts() {
   const items = getFilteredItems();
   const units = buildUnits(items);
   const alerts = [];
+  const paidKeys = new Set(getPaidRecordsForCurrentView().map(r => r.key));
 
   units.forEach(u => {
     if (u.isMortgage) return;
@@ -1295,6 +1366,10 @@ function getUpcomingAlerts() {
     const daysLeft = Math.round((nextDate - today) / 86400000);
     if (daysLeft < 0) return;
 
+    const dateStr = fmtDate(nextDate);
+    const key = paidKeyOf(u.itemId, dateStr, u.name);
+    if (paidKeys.has(key)) return;
+
     let amount = 0;
     if (u.kind === 'cc_bill') {
       amount = n(u.curBilled) + n(u.curUnbilled) || n(u.initDebt);
@@ -1306,7 +1381,6 @@ function getUpcomingAlerts() {
     if (amount <= 0) return;
 
     const isPersonal = !!u.flexible;
-    const isCreditCard = u.kind === 'cc_bill';
 
     let level = 'none';
     if (isPersonal) {
@@ -1319,14 +1393,10 @@ function getUpcomingAlerts() {
 
     if (level !== 'none') {
       alerts.push({
-        unit: u,
-        itemId: u.itemId,
-        daysLeft,
-        date: fmtDate(nextDate),
-        amount,
-        level,
-        isPersonal,
-        isCreditCard
+        key, unit: u, itemId: u.itemId,
+        daysLeft, date: dateStr, amount, level, isPersonal,
+        isCreditCard: u.kind === 'cc_bill',
+        member: (db.items.find(x => x.id === u.itemId) || {}).member || '本人'
       });
     }
   });
@@ -1338,8 +1408,26 @@ function renderAlertBanner(alerts) {
   const el = document.getElementById('alertBanner');
   if (!el) return;
 
+  const paid = getPaidRecordsForCurrentView();
+  const paidTotal = paid.reduce((s, r) => s + n(r.amount), 0);
+  const paidLine = paid.length
+    ? `<div class="alert-banner-foot"><span>最近已还 <b>${paid.length}</b> 笔，合计 <b class="mono">¥${money0(paidTotal)}</b></span><span>可在账本页撤销</span></div>`
+    : '';
+
   if (!alerts.length) {
-    el.style.display = 'none';
+    if (paid.length) {
+      el.className = 'alert-banner yellow';
+      el.style.display = 'block';
+      el.innerHTML = `
+        <div class="alert-banner-head">
+          <span class="alert-banner-icon">✅</span>
+          <span>当前无临近还款</span>
+        </div>
+        ${paidLine}
+      `;
+    } else {
+      el.style.display = 'none';
+    }
     return;
   }
 
@@ -1360,14 +1448,15 @@ function renderAlertBanner(alerts) {
       <span>${msg} · 合计约 ¥${money0(totalAmt)}</span>
     </div>
     <div class="alert-banner-list">
-      ${alerts.slice(0, 6).map(a => `
+      ${alerts.slice(0, 8).map(a => `
         <span class="alert-chip ${a.level}">
           <b class="mono">${a.daysLeft === 0 ? '今天' : a.daysLeft + '天'}</b>
           ${esc(a.unit.name.replace(/·.*/, ''))} ¥${money0(a.amount)}
         </span>
       `).join('')}
-      ${alerts.length > 6 ? `<span class="alert-chip more">+${alerts.length - 6} 笔</span>` : ''}
+      ${alerts.length > 8 ? `<span class="alert-chip more">+${alerts.length - 8} 笔</span>` : ''}
     </div>
+    ${paidLine}
   `;
 }
 
@@ -1399,7 +1488,15 @@ function maybeShowReminderModal(alerts) {
             </div>
             <div class="item-meta">还款日 ${esc(a.date)}</div>
           </div>
-          <div class="item-amount mono neg">¥${money0(a.amount)}</div>
+          <div class="item-actions">
+            <div class="item-amount mono neg">¥${money0(a.amount)}</div>
+            <button class="act-btn-paid" data-act="mark-paid"
+              data-item="${esc(a.itemId)}"
+              data-date="${esc(a.date)}"
+              data-amount="${a.amount}"
+              data-name="${esc(a.unit.name)}"
+              data-member="${esc(a.member)}">✓ 已还</button>
+          </div>
         </div>
       `).join('')}
     </div>
@@ -1411,7 +1508,7 @@ function maybeShowReminderModal(alerts) {
 }
 
 /* ============================================================
-   熨平峰谷建议（新增）
+   熨平峰谷建议
    ============================================================ */
 function buildSmoothingAdvice(sim) {
   const advice = [];
@@ -1459,7 +1556,12 @@ function buildSmoothingAdvice(sim) {
    模拟
    ============================================================ */
 function simulateAllTime() {
-  const startCash = getStartCash();
+  const rawStartCash = getRawStartCash();
+  const paidRecords = getPaidRecordsForCurrentView();
+  const paidTotal = paidRecords.reduce((s, r) => s + n(r.amount), 0);
+  const paidKeys = new Set(paidRecords.map(r => r.key));
+  const startCash = +(rawStartCash - paidTotal).toFixed(2);
+
   let bal = startCash;
   const items = getFilteredItems();
   const units = buildUnits(items);
@@ -1607,17 +1709,22 @@ function simulateAllTime() {
       }
 
       if (hit && pay > 0) {
-        bal = +(bal - pay).toFixed(2);
-        dayOut = +(dayOut + pay).toFixed(2);
-        if (u.flexible) daySoftOut = +(daySoftOut + pay).toFixed(2);
-        else dayHardOut = +(dayHardOut + pay).toFixed(2);
+        const isPaid = paidKeys.has(paidKeyOf(u.itemId, ymd, u.name));
+
+        if (!isPaid) {
+          bal = +(bal - pay).toFixed(2);
+          dayOut = +(dayOut + pay).toFixed(2);
+          if (u.flexible) daySoftOut = +(daySoftOut + pay).toFixed(2);
+          else dayHardOut = +(dayHardOut + pay).toFixed(2);
+          curMonthObj.events.push({ date: ymd, name: u.name, amt: -pay, flexible: !!u.flexible });
+        } else {
+          curMonthObj.events.push({ date: ymd, name: u.name, amt: -pay, flexible: !!u.flexible, paid: true });
+        }
 
         if (u.kind !== 'cc_bill' && u.kind !== 'cc_inst' && !u.isMortgage) {
           u.remDebt = Math.max(0, +(u.remDebt - principalPart).toFixed(2));
           if (u.remPrincipal !== undefined) u.remPrincipal = Math.max(0, +(u.remPrincipal - principalPart).toFixed(2));
         }
-
-        curMonthObj.events.push({ date: ymd, name: u.name, amt: -pay, flexible: !!u.flexible });
       }
 
       if (!u.isMortgage && u.kind !== 'cc_inst' && u.initDebt > 0 && u.remDebt <= 0.005 && !u.clearedDate) {
@@ -1691,7 +1798,8 @@ function simulateAllTime() {
   }));
 
   return {
-    startCash, initialNonMortgageDebt, initDebtRigid, initDebtFlexible,
+    startCash, rawStartCash, paidTotal,
+    initialNonMortgageDebt, initDebtRigid, initDebtFlexible,
     hasUnscheduledDebt, monthlyFixedOut, fixedRigid, fixedFlexible,
     minBalAll, minBalDate, firstDeficit,
     payoffInfo, cashFlowInfo,
@@ -1783,6 +1891,7 @@ function render() {
   const member = document.getElementById('memberFilter').value;
   const viewLabel = member === 'ALL' ? '家庭合并' : member;
   const sim = simulateAllTime();
+  currentSim = sim;
 
   currentAlerts = getUpcomingAlerts();
   renderAlertBanner(currentAlerts);
@@ -1953,8 +2062,15 @@ function render() {
 
       const urg = urgencyOf(g.itemId);
       let urgentPill = '';
+      let paidBtn = '';
       if (urg) {
         urgentPill = `<span class="pill ${urg.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urg.daysLeft === 0 ? '今天到期' : urg.daysLeft + '天后到期'}</span>`;
+        paidBtn = `<button class="act-btn-paid" data-act="mark-paid"
+          data-item="${esc(urg.itemId)}"
+          data-date="${esc(urg.date)}"
+          data-amount="${urg.amount}"
+          data-name="${esc(urg.unit.name)}"
+          data-member="${esc(urg.member)}">✓ 已还</button>`;
       }
       const cardClass = urg ? (urg.level === 'red' ? 'urgent-red' : 'urgent-yellow') : '';
 
@@ -1966,7 +2082,10 @@ function render() {
             <div>${status}${urgentPill}${modeTag}<span class="item-title">${esc(g.name)}</span></div>
             <div class="item-meta">${meta}</div>
           </div>
-          <div class="item-amount mono ${g.flexible ? 'soft-c' : 'neg'}">¥${money0(debtVal)}</div>
+          <div class="item-actions">
+            <div class="item-amount mono ${g.flexible ? 'soft-c' : 'neg'}">¥${money0(debtVal)}</div>
+            ${paidBtn}
+          </div>
         </div>
       `;
     }).join('')
@@ -1990,9 +2109,9 @@ function render() {
           <div style="font-weight:700;color:var(--text);">${esc(m.label)} 逐笔明细（${m.events.length} 笔）</div>
           ${m.events.length
             ? `<div class="ev-grid">${m.events.map(ev => `
-                <div class="ev-chip ${ev.flexible ? 'is-flex' : ''}">
-                  <span><b class="mono">${esc(ev.date.slice(5))}</b> · ${esc(ev.name)}${ev.flexible ? ' <span class="pill flex" style="margin:0;">可协商</span>' : ''}</span>
-                  <span class="mono ${ev.amt >= 0 ? 'pos' : 'neg'}" style="font-weight:700;">${ev.amt >= 0 ? '+' : '−'}¥${money(Math.abs(ev.amt))}</span>
+                <div class="ev-chip ${ev.flexible ? 'is-flex' : ''} ${ev.paid ? 'is-paid' : ''}">
+                  <span><b class="mono">${esc(ev.date.slice(5))}</b> · ${esc(ev.name)}${ev.flexible ? ' <span class="pill flex" style="margin:0;">可协商</span>' : ''}${ev.paid ? ' <span class="pill paid" style="margin:0;">已还</span>' : ''}</span>
+                  <span class="mono ${ev.amt >= 0 ? 'pos' : (ev.paid ? 'muted' : 'neg')}" style="font-weight:700;">${ev.amt >= 0 ? '+' : '−'}¥${money(Math.abs(ev.amt))}</span>
                 </div>`).join('')}</div>`
             : '<div style="margin-top:6px;">当月没有收支记录</div>'}
         </td>
@@ -2020,8 +2139,8 @@ function render() {
         ${m.events.length
           ? m.events.map(ev => `
               <div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px dashed #EEE9DF;font-size:12px;">
-                <span style="flex:1;min-width:0;">${esc(ev.date.slice(5))} ${esc(ev.name)}${ev.flexible ? ' ·可协商' : ''}</span>
-                <span class="mono ${ev.amt >= 0 ? 'pos' : 'neg'}" style="font-weight:700;white-space:nowrap;">${ev.amt >= 0 ? '+' : '−'}¥${money(Math.abs(ev.amt))}</span>
+                <span style="flex:1;min-width:0;">${esc(ev.date.slice(5))} ${esc(ev.name)}${ev.flexible ? ' ·可协商' : ''}${ev.paid ? ' ·已还' : ''}</span>
+                <span class="mono ${ev.amt >= 0 ? 'pos' : (ev.paid ? 'muted' : 'neg')}" style="font-weight:700;white-space:nowrap;">${ev.amt >= 0 ? '+' : '−'}¥${money(Math.abs(ev.amt))}</span>
               </div>`).join('')
           : '<div style="font-size:12px;padding-top:8px;">当月没有收支记录</div>'}
       </div>` : '';
@@ -2042,6 +2161,9 @@ function render() {
     `;
   }).join('');
 
+  // 已还款记录
+  renderPaidRecords();
+
   // 账本
   const incomeItems = sim.items.filter(i => i.kind === 'income');
   const expenseItems = sim.items.filter(i => i.kind === 'expense');
@@ -2055,6 +2177,42 @@ function render() {
     ${expenseItems.length ? expenseItems.map(it => renderLedgerItem(it, urgencyMap[it.id])).join('') : '<div class="card-desc">暂无支出</div>'}
     <div class="ledger-group-title">收入（${incomeItems.length}）</div>
     ${incomeItems.length ? incomeItems.map(it => renderLedgerItem(it)).join('') : '<div class="card-desc">暂无收入</div>'}
+  `;
+}
+
+function renderPaidRecords() {
+  const box = document.getElementById('paidRecordsBox');
+  if (!box) return;
+
+  const records = getPaidRecordsForCurrentView().slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!records.length) {
+    box.innerHTML = '';
+    return;
+  }
+
+  const total = records.reduce((s, r) => s + n(r.amount), 0);
+
+  box.innerHTML = `
+    <details class="adv" style="margin-bottom:12px;background:#F3FAF5;border-color:#B8DCC5;">
+      <summary style="color:#1F6E43;">✅ 已还款记录 · ${records.length} 笔 · 合计 ¥${money0(total)}</summary>
+      <div class="adv-body" style="margin-top:10px;">
+        <div class="paid-list">
+          ${records.map(r => `
+            <div class="paid-row">
+              <div class="paid-row-info">
+                <div class="paid-row-name">${esc(r.name)}</div>
+                <div class="paid-row-meta">${esc(r.date)} · ${esc(r.member)} · 于 ${esc(r.paidAt)} 标记</div>
+              </div>
+              <div class="paid-row-amt pos">¥${money0(r.amount)}</div>
+              <button class="paid-row-undo" data-act="undo-paid" data-key="${esc(r.key)}">撤销</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="smooth-tip" style="margin-top:10px;">
+          已还款金额已从期初现金扣除，未来推演中这笔不再重复扣款。如果点错，点“撤销”即可恢复。
+        </div>
+      </div>
+    </details>
   `;
 }
 
@@ -2112,7 +2270,9 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
     </div>
   `;
 
-  const startCashLine = `<div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">推演起点：手头现金 <b class="mono">¥${money0(sim.startCash)}</b></div>`;
+  const cashLine = sim.paidTotal > 0
+    ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">推演起点：手头现金 <b class="mono">¥${money0(sim.rawStartCash)}</b> − 已还 <b class="mono">¥${money0(sim.paidTotal)}</b> = <b class="mono">¥${money0(sim.startCash)}</b></div>`
+    : `<div style="font-size:12px;color:var(--text-secondary);margin-top:6px;">推演起点：手头现金 <b class="mono">¥${money0(sim.startCash)}</b></div>`;
 
   const items = [];
   if (maxHardGap > 0 && worstMonth) {
@@ -2153,7 +2313,6 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
     </div>
   ` : '';
 
-  // 熨平峰谷建议
   const advice = buildSmoothingAdvice(sim);
   const smoothHtml = advice.length ? `
     <details class="smooth-advice">
@@ -2180,7 +2339,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
   let action = '';
   if (maxHardGap > 0 && worstMonth) {
     const target = sim.monthlySummaries.find(m => m.monthKey === worstMonth.monthKey);
-    const biggest = target ? [...target.events].filter(e => e.amt < 0 && !e.flexible).sort((a, b) => a.amt - b.amt).slice(0, 2) : [];
+    const biggest = target ? [...target.events].filter(e => e.amt < 0 && !e.flexible && !e.paid).sort((a, b) => a.amt - b.amt).slice(0, 2) : [];
     action = `下一步：① 在 ${esc(worstMonth.label)} 前筹到 <b>¥${money0(maxHardGap)}</b>；` +
       (biggest.length ? `② 这个月最大的两笔刚性扣款是 ${biggest.map(e => `${esc(e.name)} ¥${money0(Math.abs(e.amt))}`).join('、')}，可优先协商或延后。` : '');
   } else if (sim.payoffInfo) {
@@ -2190,7 +2349,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
   el.innerHTML = `
     <div class="concl-title">📋 ${esc(viewLabel)} · 一句话结论</div>
     ${snapshot}
-    ${startCashLine}
+    ${cashLine}
     <ul class="concl-list" style="margin-top:12px;">${items.join('')}</ul>
     ${msHtml}
     ${smoothHtml}
@@ -2919,6 +3078,15 @@ function importJsonFile(file) {
           '本人': n(p?.cashByMember?.['本人']),
           '配偶': n(p?.cashByMember?.['配偶'])
         },
+        paidRecords: Array.isArray(p?.paidRecords) ? p.paidRecords.map(r => ({
+          key: String(r.key || ''),
+          itemId: String(r.itemId || ''),
+          date: String(r.date || ''),
+          amount: Number(r.amount) || 0,
+          name: String(r.name || ''),
+          member: String(r.member || '本人'),
+          paidAt: String(r.paidAt || '')
+        })) : [],
         items: p.items.map(normalizeItem)
       };
       save();
@@ -2943,7 +3111,7 @@ function resetData() {
 
 function clearSample() {
   if (!confirm('清空示例数据，开始记你自己的账？')) return;
-  db = { cashByMember: { '本人': 0, '配偶': 0 }, items: [] };
+  db = { cashByMember: { '本人': 0, '配偶': 0 }, paidRecords: [], items: [] };
   db.isSample = false;
   save();
   syncCashInputs();
@@ -2982,6 +3150,20 @@ document.addEventListener('click', e => {
   const id = el.dataset.id;
 
   switch (act) {
+    case 'mark-paid': {
+      const itemId = el.dataset.item;
+      const date = el.dataset.date;
+      const amount = n(el.dataset.amount);
+      const name = el.dataset.name;
+      const member = el.dataset.member || '本人';
+      if (!itemId || !date || !name) return;
+      if (!confirm(`确认已还「${name}」¥${money0(amount)}？\n\n这笔金额会从期初现金中扣除，未来推演不再重复扣。`)) return;
+      markAsPaid(itemId, date, amount, name, member);
+      break;
+    }
+    case 'undo-paid':
+      undoPaid(el.dataset.key);
+      break;
     case 'toggle-month':
       expandedMonthKey = expandedMonthKey === el.dataset.month ? null : el.dataset.month;
       render();
