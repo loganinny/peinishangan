@@ -36,7 +36,6 @@
     }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-    /* 顶部栏 */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -79,7 +78,6 @@
 
     .container { max-width: 1200px; margin: 0 auto; padding: 18px 20px; }
 
-    /* 现金底仓条 */
     .cash-strip {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -106,7 +104,6 @@
     }
     .cash-tip { font-size: 13px; color: var(--text-secondary); }
 
-    /* 导航与周期切换 */
     .nav-bar {
       display: flex;
       justify-content: space-between;
@@ -158,7 +155,6 @@
     .panel { display: none; }
     .panel.active { display: block; }
 
-    /* 诊断结论横幅 */
     .advice-box {
       background: var(--primary-soft);
       border-left: 5px solid var(--primary);
@@ -174,7 +170,6 @@
       color: #7E2A10;
     }
 
-    /* 4宫格核心指标 */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -195,7 +190,6 @@
     .neg { color: var(--accent); }
     .info { color: var(--blue); }
 
-    /* 卡片与双栏 */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -245,7 +239,6 @@
     }
     svg.viz { width: 100%; height: 240px; display: block; touch-action: manipulation; }
 
-    /* 清零时间轴列表 */
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .item-card {
       border: 1px solid var(--border);
@@ -285,8 +278,12 @@
       padding: 4px 9px;
       color: var(--text);
     }
+    .sub-inst-tag.done {
+      opacity: 0.6;
+      text-decoration: line-through;
+      background: #F1EFE9;
+    }
 
-    /* 月度汇总表格 */
     .table-box {
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -348,7 +345,6 @@
       font-size: 13px;
     }
 
-    /* 表单与子分期 */
     .f-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .f-group { display: flex; flex-direction: column; gap: 5px; }
     .f-group.full { grid-column: 1 / -1; }
@@ -386,6 +382,15 @@
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 10px;
+    }
+    .inst-summary {
+      font-size: 13px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 7px 11px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
     }
     .inst-row {
       display: grid;
@@ -448,7 +453,6 @@
     .act-btn.ext { background: var(--warning-soft); color: var(--warning); border-color: #E8CF96; }
     .act-btn.del { color: var(--accent); }
 
-    /* 最底部数据安全与重置区 */
     footer.data-footer {
       max-width: 1200px;
       margin: 24px auto 0;
@@ -467,7 +471,6 @@
     }
     .footer-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
-    /* 弹窗 */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -509,7 +512,7 @@
   <div class="header-inner">
     <div>
       <div class="title">陪你上岸 · 家庭财务诊断与清零推演</div>
-      <div class="sub">多笔分期独立扣减 · 资金缺口深度可视化 · 月度收支与明细展开</div>
+      <div class="sub">分期动态汇总与到期自动退场 · 资金缺口深度图 · 月度收支明细</div>
     </div>
     <div class="header-actions">
       <select id="memberFilter" class="select-pill" onchange="render()">
@@ -522,7 +525,6 @@
 </header>
 
 <div class="container">
-  <!-- 手头现金底仓 -->
   <div class="cash-strip">
     <div class="cash-inputs">
       <div class="cash-field">
@@ -534,10 +536,9 @@
         <input type="number" step="0.01" id="cashSpouse" class="mono" onchange="updateCash()" />
       </div>
     </div>
-    <div class="cash-tip">房贷按月正常扣款但不计入“非房贷清零目标”；消费贷与信用卡均可拆分为多笔分期。</div>
+    <div class="cash-tip">有分笔分期时，当期总额自动由生效分期加总；某笔分期期数扣完后，总额自动减少。</div>
   </div>
 
-  <!-- 视图切换 -->
   <div class="nav-bar">
     <div class="nav-tabs">
       <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview')">财务诊断与月度推演</button>
@@ -549,13 +550,10 @@
     </div>
   </div>
 
-  <!-- 模块一：财务诊断与推演 -->
   <section id="tab-overview" class="panel active">
     <div id="adviceBanner" class="advice-box"></div>
-
     <div class="kpi-grid" id="kpiGrid"></div>
 
-    <!-- 资金缺口图 + 非房贷清零时间表 -->
     <div class="two-col">
       <div>
         <div class="card">
@@ -580,7 +578,7 @@
           <div class="card-head">
             <div>
               <div class="card-title" id="roadTitle">上岸清零路线图</div>
-              <div class="card-desc">观察非房贷剩余负债逐步归零与现金余额回升的交汇过程</div>
+              <div class="card-desc">随各笔分期逐步到期，当期扣款总额与非房贷剩余负债同步下降</div>
             </div>
             <div class="legend">
               <span><i class="line-sample" style="background:#173F2F;"></i>现金余额</span>
@@ -599,14 +597,13 @@
         <div class="card-head">
           <div>
             <div class="card-title" id="payoffTitle">非房贷债务清零排期</div>
-            <div class="card-desc">按预计清零时间排序，每笔分期独立计算到期日</div>
+            <div class="card-desc">展示当前生效总额、分期明细与各笔清零节点</div>
           </div>
         </div>
         <div id="payoffList" class="stack" style="max-height: 560px; overflow-y: auto;"></div>
       </div>
     </div>
 
-    <!-- 月度收支汇总表（可点击展开当月明细） -->
     <div class="card">
       <div class="card-head">
         <div>
@@ -634,14 +631,13 @@
     </div>
   </section>
 
-  <!-- 模块二：账本明细与记账 -->
   <section id="tab-ledger" class="panel">
     <div class="ledger-col">
       <div class="card">
         <div class="card-head">
           <div>
             <div class="card-title">新增收入 / 支出 / 多笔分期债务</div>
-            <div class="card-desc">如携程、消费贷或信用卡有多笔不同到期日分期，可在下方逐笔添加</div>
+            <div class="card-desc">若添加分笔分期，项目总额将自动由有效分期加总并在分期到期后自动更新</div>
           </div>
         </div>
         <form onsubmit="addRecord(event)" class="f-grid">
@@ -685,7 +681,7 @@
           </div>
 
           <div class="f-group" id="amtBox">
-            <label for="rAmount">每期 / 每次金额（元）</label>
+            <label for="rAmount">每期 / 每次金额（元，含分期时自动汇总）</label>
             <input type="number" step="0.01" id="rAmount" value="0" />
           </div>
 
@@ -711,7 +707,6 @@
             </label>
           </div>
 
-          <!-- 信用卡字段 -->
           <div class="f-group cc-only" style="display:none;">
             <label for="ccTotal">总额度（元）</label>
             <input type="number" step="0.01" id="ccTotal" value="0" />
@@ -737,17 +732,17 @@
             <input type="number" min="0" max="31" id="ccDue" value="0" />
           </div>
 
-          <!-- 多笔子分期 -->
           <div class="f-group full" id="multiBox">
             <div class="inst-panel">
               <div class="inst-top">
                 <div>
                   <div style="font-size:14px; font-weight:700; color:var(--primary);">分笔分期明细（可选）</div>
-                  <div class="card-desc">填写多笔后将按各自扣款日与剩余期数分别扣减；不填则按上方主项扣款。</div>
+                  <div class="card-desc">添加分期后，当期总额将按生效分期自动加总；分期结束后总额自动更新。</div>
                 </div>
                 <button type="button" class="btn-soft-add" onclick="addFormInstRow()">+ 添加一笔分期</button>
               </div>
-              <div id="formInstList"></div>
+              <div id="formInstSummary" class="inst-summary" style="display:none;"></div>
+              <div id="formInstList" oninput="refreshFormInstSummary()"></div>
             </div>
           </div>
 
@@ -775,7 +770,6 @@
   </section>
 </div>
 
-<!-- 放在最底部的备份与重置区，避免日常误触 -->
 <footer class="data-footer">
   <div class="footer-card">
     <div>
@@ -791,7 +785,6 @@
   </div>
 </footer>
 
-<!-- 修改弹窗 -->
 <div class="modal-bg" id="editModal" onclick="if(event.target===this) closeEditModal()">
   <div class="modal-box">
     <div class="card-head">
@@ -807,8 +800,8 @@
 </div>
 
 <script>
-  const STORAGE_KEY = 'peinishangan_member_v6';
-  const LEGACY_KEYS = ['peinishangan_member_v5', 'peinishangan_member_v4', 'peinishangan_member_v3', 'peinishangan_member_v2'];
+  const STORAGE_KEY = 'peinishangan_member_v7';
+  const LEGACY_KEYS = ['peinishangan_member_v6', 'peinishangan_member_v5', 'peinishangan_member_v4', 'peinishangan_member_v3', 'peinishangan_member_v2'];
 
   const INITIAL_DATA = {
     cashByMember: { '本人': 0, '配偶': 0 },
@@ -833,15 +826,13 @@
         mode: 'monthly_day',
         name: '携程',
         day: 20,
-        amount: 28693.31,
-        stepAfter: 2,
-        stepAmount: 12176.98,
-        remainingTerms: 12,
+        amount: 40870.29,
+        remainingTerms: 10,
         installments: [
           { name: '携程分期1（示例）', amount: 28693.31, day: 20, remainingTerms: 2 },
           { name: '携程分期2（示例）', amount: 12176.98, day: 20, remainingTerms: 10 }
         ],
-        note: '可在“修改”中拆分为多笔不同到期日与期数的分期'
+        note: '当前两笔分期合计月供 40870.29；第2期结束后分期1退场，月供自动降为 12176.98'
       },
       { id: 'e_nyfb', member: '本人', kind: 'expense', mode: 'monthly_day', name: '南银法巴', day: 20, amount: 9339.86, remainingTerms: 12, installments: [], note: '12月20日，每期9339.86（暂设12期，可修改）' },
       { id: 'e_fd24', member: '本人', kind: 'expense', mode: 'monthly_day', isMortgage: true, name: '房贷（24年）', day: 0, amount: 5231.52, remainingTerms: 288, installments: [], note: '房贷不计入非房贷上岸清零' },
@@ -965,6 +956,45 @@
     return String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
   }
 
+  function getActiveInstallments(item) {
+    return Array.isArray(item.installments)
+      ? item.installments.filter(x => (Number(x.amount) || 0) > 0 && ((Number(x.remainingTerms) || 0) > 0 || (Number(x.remainingTerms) || 0) === 0))
+      : [];
+  }
+
+  // 计算某项目“当前尚未结束分期”的每期金额合计
+  function getCurrentPerPeriodTotal(item) {
+    const insts = Array.isArray(item.installments) ? item.installments.filter(x => (Number(x.amount) || 0) > 0) : [];
+    if (insts.length > 0) {
+      return +insts.reduce((s, x) => s + (Number(x.amount) || 0), 0).toFixed(2);
+    }
+    return +(Number(item.amount) || 0).toFixed(2);
+  }
+
+  function calcTermsTotal(amount, remainingTerms) {
+    const terms = Number(remainingTerms) || 0;
+    if (terms <= 0) return 0;
+    return +((Number(amount) || 0) * terms).toFixed(2);
+  }
+
+  function calcItemInitialDebt(item) {
+    if (item.kind !== 'expense' || item.isMortgage) return 0;
+    const insts = Array.isArray(item.installments) ? item.installments.filter(x => (Number(x.amount) || 0) > 0) : [];
+
+    if (item.mode === 'credit_card') {
+      const cardBase = (Number(item.billed) || 0) + (Number(item.unbilled) || 0);
+      const instSum = insts.reduce((s, x) => s + calcTermsTotal(x.amount, x.remainingTerms), 0);
+      return +(cardBase + instSum).toFixed(2);
+    }
+    if (item.mode === 'once_date') {
+      return +(Number(item.amount) || 0).toFixed(2);
+    }
+    if (insts.length > 0) {
+      return +insts.reduce((s, x) => s + calcTermsTotal(x.amount, x.remainingTerms), 0).toFixed(2);
+    }
+    return calcTermsTotal(item.amount, item.remainingTerms);
+  }
+
   function createInstRowHtml(inst = {}, idx = 0) {
     const n = escapeAttr(inst.name || `分期${idx + 1}`);
     const amt = Number(inst.amount) || 0;
@@ -976,9 +1006,33 @@
         <input type="number" step="0.01" class="inst-amt mono" value="${amt}" placeholder="每期金额" />
         <input type="number" min="0" max="31" class="inst-day mono" value="${day}" placeholder="每月几号(0=无)" />
         <input type="number" min="0" class="inst-terms mono" value="${terms}" placeholder="剩余期数(0=长期)" />
-        <button type="button" class="btn-rm" onclick="this.closest('[data-inst-row]').remove()">删</button>
+        <button type="button" class="btn-rm" onclick="const p=this.closest('.inst-panel'); this.closest('[data-inst-row]').remove(); refreshInstSummaryBox(p);">删</button>
       </div>
     `;
+  }
+
+  function refreshInstSummaryBox(panelEl) {
+    if (!panelEl) return;
+    const summaryEl = panelEl.querySelector('.inst-summary');
+    if (!summaryEl) return;
+    const rows = Array.from(panelEl.querySelectorAll('[data-inst-row]'));
+    const list = rows.map(r => ({
+      amount: Number(r.querySelector('.inst-amt')?.value) || 0,
+      remainingTerms: Number(r.querySelector('.inst-terms')?.value) || 0
+    })).filter(x => x.amount > 0);
+
+    if (!list.length) {
+      summaryEl.style.display = 'none';
+      return;
+    }
+    const perTotal = +list.reduce((s, x) => s + x.amount, 0).toFixed(2);
+    const totalDebt = +list.reduce((s, x) => s + calcTermsTotal(x.amount, x.remainingTerms), 0).toFixed(2);
+    summaryEl.style.display = 'block';
+    summaryEl.innerHTML = `当前共 <strong>${list.length}</strong> 笔分期 · 生效期间每期合计 <span class="mono">¥${perTotal.toLocaleString()}</span> · 分期总计 <span class="mono">¥${totalDebt.toLocaleString()}</span>（到期后自动扣减）`;
+  }
+
+  function refreshFormInstSummary() {
+    refreshInstSummaryBox(document.querySelector('#multiBox .inst-panel'));
   }
 
   function addFormInstRow(inst = {}) {
@@ -990,6 +1044,7 @@
       day: inst.day ?? 0,
       remainingTerms: inst.remainingTerms ?? 12
     }, idx));
+    refreshFormInstSummary();
   }
 
   function collectInstFromContainer(container) {
@@ -1060,38 +1115,6 @@
     return db.cashByMember[member] || 0;
   }
 
-  function calcTermsTotal(amount, remainingTerms, stepAfter, stepAmount) {
-    const terms = Number(remainingTerms) || 0;
-    if (terms <= 0) return 0;
-    let sum = 0;
-    for (let k = 0; k < terms; k++) {
-      if (stepAfter && k >= stepAfter && stepAmount !== undefined) {
-        sum += Number(stepAmount) || 0;
-      } else {
-        sum += Number(amount) || 0;
-      }
-    }
-    return +sum.toFixed(2);
-  }
-
-  function calcItemInitialDebt(item) {
-    if (item.kind !== 'expense' || item.isMortgage) return 0;
-    const instList = Array.isArray(item.installments) ? item.installments.filter(x => (Number(x.amount) || 0) > 0) : [];
-
-    if (item.mode === 'credit_card') {
-      const cardBase = (Number(item.billed) || 0) + (Number(item.unbilled) || 0);
-      const instSum = instList.reduce((s, x) => s + calcTermsTotal(x.amount, x.remainingTerms), 0);
-      return +(cardBase + instSum).toFixed(2);
-    }
-    if (item.mode === 'once_date') {
-      return +(Number(item.amount) || 0).toFixed(2);
-    }
-    if (instList.length > 0) {
-      return +instList.reduce((s, x) => s + calcTermsTotal(x.amount, x.remainingTerms), 0).toFixed(2);
-    }
-    return calcTermsTotal(item.amount, item.remainingTerms, item.stepAfter, item.stepAmount);
-  }
-
   function simulateAllTime() {
     const startCash = getStartCash();
     let bal = startCash;
@@ -1115,18 +1138,22 @@
             stmtDay: Number(i.stmtDay) || 0,
             dueDay: Number(i.dueDay) || 0,
             remDebt: +((Number(i.billed) || 0) + (Number(i.unbilled) || 0)).toFixed(2),
-            count: 0
+            count: 0,
+            finished: false
           });
         }
         instList.forEach((ins, idx) => {
+          const remTerms = Number(ins.remainingTerms) || 0;
           units.push({
             type: 'sub_inst',
+            instIndex: idx,
             label: `${i.name}·${ins.name || '分期' + (idx + 1)}`,
             amount: Number(ins.amount) || 0,
             day: Number(ins.day) || (Number(i.dueDay) || 0),
-            remainingTerms: Number(ins.remainingTerms) || 0,
-            remDebt: calcTermsTotal(ins.amount, ins.remainingTerms),
-            count: 0
+            remainingTerms: remTerms,
+            remDebt: calcTermsTotal(ins.amount, remTerms),
+            count: 0,
+            finished: false
           });
         });
       } else if (i.mode === 'once_date') {
@@ -1136,18 +1163,22 @@
           amount: Number(i.amount) || 0,
           date: i.date || '',
           remDebt: initDebt,
-          count: 0
+          count: 0,
+          finished: false
         });
       } else if (instList.length > 0) {
         instList.forEach((ins, idx) => {
+          const remTerms = Number(ins.remainingTerms) || 0;
           units.push({
             type: 'sub_inst',
+            instIndex: idx,
             label: `${i.name}·${ins.name || '分期' + (idx + 1)}`,
             amount: Number(ins.amount) || 0,
             day: Number(ins.day) || (Number(i.day) || 0),
-            remainingTerms: Number(ins.remainingTerms) || 0,
-            remDebt: calcTermsTotal(ins.amount, ins.remainingTerms),
-            count: 0
+            remainingTerms: remTerms,
+            remDebt: calcTermsTotal(ins.amount, remTerms),
+            count: 0,
+            finished: false
           });
         });
       } else {
@@ -1157,10 +1188,9 @@
           amount: Number(i.amount) || 0,
           day: Number(i.day) || 0,
           remainingTerms: Number(i.remainingTerms) || 0,
-          stepAfter: i.stepAfter,
-          stepAmount: i.stepAmount,
           remDebt: initDebt,
-          count: 0
+          count: 0,
+          finished: false
         });
       }
 
@@ -1252,10 +1282,11 @@
           let hit = false;
 
           if (u.type === 'once') {
-            if (u.date && u.date === ymd && u.count === 0) {
+            if (!u.finished && u.date && u.date === ymd) {
               hit = true;
               outAmt = Number(u.amount) || 0;
               u.count++;
+              u.finished = true;
             }
           } else if (u.type === 'cc_bill') {
             if (matchesMonthlyDay(d, u.stmtDay) && u.curUnbilled > 0) {
@@ -1269,15 +1300,14 @@
             }
           } else {
             const maxTerms = Number(u.remainingTerms) || 0;
-            const canRun = maxTerms === 0 || u.count < maxTerms;
+            const canRun = !u.finished && (maxTerms === 0 || u.count < maxTerms);
             if (canRun && matchesMonthlyDay(d, u.day)) {
               hit = true;
-              if (u.stepAfter && u.count >= u.stepAfter && u.stepAmount !== undefined) {
-                outAmt = Number(u.stepAmount) || 0;
-              } else {
-                outAmt = Number(u.amount) || 0;
-              }
+              outAmt = Number(u.amount) || 0;
               u.count++;
+              if (maxTerms > 0 && u.count >= maxTerms) {
+                u.finished = true;
+              }
             }
           }
 
@@ -1405,10 +1435,7 @@
 
     const totalMortgageMonthly = sim.items
       .filter(i => i.kind === 'expense' && i.isMortgage)
-      .reduce((s, i) => {
-        const instList = Array.isArray(i.installments) ? i.installments.filter(x => (Number(x.amount) || 0) > 0) : [];
-        return s + (instList.length ? instList.reduce((x, y) => x + (Number(y.amount) || 0), 0) : (Number(i.amount) || 0));
-      }, 0);
+      .reduce((s, i) => s + getCurrentPerPeriodTotal(i), 0);
 
     const maxGap = Math.max(0, ...sim.monthlySummaries.map(m => m.gap));
     const worstMonth = sim.monthlySummaries.reduce((best, m) => (m.gap > (best?.gap ?? -1) ? m : best), null);
@@ -1416,13 +1443,13 @@
     const banner = document.getElementById('adviceBanner');
     if (maxGap > 0 && worstMonth) {
       banner.className = 'advice-box alert';
-      banner.innerHTML = `<strong>【${viewLabel}财务诊断】</strong>当前最大资金缺口为 <strong>¥${maxGap.toLocaleString()}</strong>，在 <strong>${worstMonth.label}</strong> 压力最大（首次缺口出现在 ${sim.firstDeficit?.label || sim.minBalDate}）。建议优先核对大额分期扣款日、预留周转缓冲金，并按清零排期逐步释放月供。`;
+      banner.innerHTML = `<strong>【${viewLabel}财务诊断】</strong>当前最大资金缺口为 <strong>¥${maxGap.toLocaleString()}</strong>，在 <strong>${worstMonth.label}</strong> 压力最大（首次缺口出现在 ${sim.firstDeficit?.label || sim.minBalDate}）。各笔分期到期后，当期总额与剩余负债会自动下调。`;
     } else if (sim.fullLandingInfo) {
       banner.className = 'advice-box';
       banner.innerHTML = `<strong>【${viewLabel}财务诊断】</strong>现金流全程未出现负缺口！所有非房贷债务预计于 <strong>${sim.fullLandingInfo.label}</strong> 清零，届时每月结余将进一步扩大。`;
     } else {
       banner.className = 'advice-box';
-      banner.innerHTML = `<strong>【${viewLabel}财务诊断】</strong>当前手头现金 <strong>¥${sim.startCash.toLocaleString()}</strong>。可在“账本明细”中为信用卡或消费贷添加多笔分期，精准反映不同阶段的还款压力变化。`;
+      banner.innerHTML = `<strong>【${viewLabel}财务诊断】</strong>当前手头现金 <strong>¥${sim.startCash.toLocaleString()}</strong>。含多笔分期时，当期总额由生效分期自动加总，到期后自动更新。`;
     }
 
     document.getElementById('kpiGrid').innerHTML = `
@@ -1434,7 +1461,7 @@
       <div class="kpi-card">
         <div class="kpi-label">${viewLabel} · 当前非房贷负债</div>
         <div class="kpi-val mono neg">¥${sim.initialNonMortgageDebt.toLocaleString()}</div>
-        <div class="kpi-sub">信用卡账单 + 消费贷/子分期</div>
+        <div class="kpi-sub">按各分期剩余期数汇总，到期递减</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">${viewLabel} · 最大资金缺口</div>
@@ -1465,7 +1492,7 @@
     const activeDebts = sim.expState.filter(e => !e.isMortgage && e.initDebt > 0);
     document.getElementById('payoffTitle').textContent = `非房贷债务清零排期（${activeDebts.length} 项）`;
     const rows = sim.expState
-      .filter(e => !e.isMortgage && (e.initDebt > 0 || e.amount > 0))
+      .filter(e => !e.isMortgage && (e.initDebt > 0 || getCurrentPerPeriodTotal(e) > 0))
       .sort((a, b) => (a.clearedOffset ?? 99999) - (b.clearedOffset ?? 99999));
 
     document.getElementById('payoffList').innerHTML = rows.length
@@ -1477,15 +1504,21 @@
             : `<span class="pill warn">未设总期数</span>`);
 
         const instList = Array.isArray(e.installments) ? e.installments.filter(x => (Number(x.amount) || 0) > 0) : [];
+        const currentPerTotal = getCurrentPerPeriodTotal(e);
+
         const instTags = instList.length
-          ? `<div class="sub-inst-wrap">${instList.map((ins, i) => `<span class="sub-inst-tag mono">${ins.name || '分期' + (i + 1)}：¥${(ins.amount || 0).toLocaleString()} · ${ins.day || 0}号 · 剩${ins.remainingTerms || 0}期</span>`).join('')}</div>`
+          ? `<div class="sub-inst-wrap">${instList.map((ins, i) => {
+              const unit = e.units.find(u => u.type === 'sub_inst' && u.instIndex === i);
+              const endLabel = unit && unit.remainingTerms > 0 ? `（剩${unit.remainingTerms}期）` : '（长期）';
+              return `<span class="sub-inst-tag mono">${ins.name || '分期' + (i + 1)}：¥${(ins.amount || 0).toLocaleString()} · ${ins.day || 0}号${endLabel}</span>`;
+            }).join('')}</div>`
           : '';
 
         const summaryLine = e.mode === 'credit_card'
-          ? `本期 ¥${(e.billed || 0).toLocaleString()} + 待出 ¥${(e.unbilled || 0).toLocaleString()}${instList.length ? ` · ${instList.length}笔分期` : ''}`
+          ? `本期 ¥${(e.billed || 0).toLocaleString()} + 待出 ¥${(e.unbilled || 0).toLocaleString()}${instList.length ? ` · 分期合计 ¥${currentPerTotal.toLocaleString()}/期` : ''}`
           : (instList.length
-            ? `含 ${instList.length} 笔独立分期`
-            : (e.remainingTerms ? `剩 ${e.remainingTerms} 期 · 每期 ¥${(e.amount || 0).toLocaleString()}` : `每期 ¥${(e.amount || 0).toLocaleString()}`));
+            ? `当前 ${instList.length} 笔分期合计：<strong>¥${currentPerTotal.toLocaleString()}/期</strong>（到期自动减少）`
+            : (e.remainingTerms ? `剩 ${e.remainingTerms} 期 · 每期 ¥${currentPerTotal.toLocaleString()}` : `每期 ¥${currentPerTotal.toLocaleString()}`));
 
         return `
           <div class="item-card">
@@ -1559,6 +1592,7 @@
       }
 
       const instList = Array.isArray(item.installments) ? item.installments.filter(x => (Number(x.amount) || 0) > 0) : [];
+      const currentPerTotal = getCurrentPerPeriodTotal(item);
       const instHtml = instList.length
         ? `<div class="sub-inst-wrap">${instList.map((ins, i) => `<span class="sub-inst-tag mono">${ins.name || '分期' + (i + 1)}：¥${(ins.amount || 0).toLocaleString()} · ${ins.day || 0}号 · 剩${ins.remainingTerms || 0}期</span>`).join('')}</div>`
         : '';
@@ -1570,7 +1604,7 @@
               <div><span class="pill warn">信用卡</span><span class="pill neutral">${item.member}</span><span class="item-title">${item.name}</span></div>
               <div class="item-meta">
                 账单日：${item.stmtDay || 0}号 · 还款日：${item.dueDay || 0}号 · 待清零 <span class="mono neg" style="font-weight:700;">¥${calcItemInitialDebt(item).toLocaleString()}</span><br/>
-                额度 <span class="mono">${item.totalLimit || 0}</span> · 可用 <span class="mono">${item.availableLimit || 0}</span> · 本期 <span class="mono neg">${item.billed || 0}</span> · 待出 <span class="mono">${item.unbilled || 0}</span>
+                额度 <span class="mono">${item.totalLimit || 0}</span> · 可用 <span class="mono">${item.availableLimit || 0}</span> · 本期 <span class="mono neg">${item.billed || 0}</span> · 待出 <span class="mono">${item.unbilled || 0}</span>${instList.length ? ` · 分期每期合计 <span class="mono neg">¥${currentPerTotal.toLocaleString()}</span>` : ''}
               </div>
               ${instHtml}
               ${item.note ? `<div class="item-meta">${item.note}</div>` : ''}
@@ -1584,8 +1618,9 @@
       }
 
       const isOnce = item.mode === 'once_date';
-      const timeText = isOnce ? `约定日期：${item.date || '未填'}` : `每月${item.day || 0}号`;
+      const timeText = isOnce ? `约定日期：${item.date || '未填'}` : (instList.length ? `按各分期扣款日` : `每月${item.day || 0}号`);
       const termText = (!isOnce && !instList.length && item.remainingTerms) ? ` · 剩 ${item.remainingTerms} 期` : '';
+      const amtLabel = instList.length ? `当前分期每期合计 <span class="mono neg" style="font-weight:700;">¥${currentPerTotal.toLocaleString()}</span>` : `金额 <span class="mono neg" style="font-weight:700;">¥${currentPerTotal.toLocaleString()}</span>`;
       return `
         <div class="item-card">
           <div>
@@ -1595,7 +1630,7 @@
               <span class="item-title">${item.name}</span>
               ${item.extCount ? `<span class="pill amber">已展期${item.extCount}次</span>` : ''}
             </div>
-            <div class="item-meta">${timeText}${termText} · 金额 <span class="mono neg" style="font-weight:700;">¥${(item.amount || 0).toLocaleString()}</span></div>
+            <div class="item-meta">${timeText}${termText} · ${amtLabel}</div>
             ${instHtml}
             ${item.note ? `<div class="item-meta">${item.note}</div>` : ''}
           </div>
@@ -1761,6 +1796,7 @@
       const mode = document.getElementById('rExpMode').value;
       const isMortgage = document.getElementById('rIsMortgage').checked;
       const installments = collectInstFromContainer(document.getElementById('formInstList'));
+      const instSumAmt = +installments.reduce((s, x) => s + x.amount, 0).toFixed(2);
 
       if (mode === 'credit_card') {
         const billed = Number(document.getElementById('ccBilled').value) || 0;
@@ -1777,13 +1813,12 @@
           unbilled: Number(document.getElementById('ccUnbilled').value) || 0,
           stmtDay: Number(document.getElementById('ccStmt').value) || 0,
           dueDay: Number(document.getElementById('ccDue').value) || 0,
-          amount: billed,
+          amount: installments.length ? instSumAmt : billed,
           installments,
           note
         });
       } else {
         const mainAmt = Number(document.getElementById('rAmount').value) || 0;
-        const instSumAmt = installments.reduce((s, x) => s + x.amount, 0);
         db.items.push({
           id: 'e_' + Date.now(),
           member,
@@ -1791,7 +1826,7 @@
           mode,
           isMortgage,
           name,
-          amount: mainAmt || instSumAmt,
+          amount: installments.length ? instSumAmt : mainAmt,
           day: Number(document.getElementById('rDay').value) || 0,
           date: document.getElementById('rDate').value || '',
           remainingTerms: Number(document.getElementById('rTerms').value) || 0,
@@ -1804,6 +1839,7 @@
     save();
     e.target.reset();
     document.getElementById('formInstList').innerHTML = '';
+    refreshFormInstSummary();
     toggleRecordForm();
     render();
   }
@@ -1822,11 +1858,12 @@
             <div class="inst-top">
               <div>
                 <div style="font-size:14px; font-weight:700; color:var(--primary);">多笔分期明细（名称 / 每期金额 / 每月几号 / 剩余期数）</div>
-                <div class="card-desc">添加多笔后，推演会按每笔各自的扣款日与期数单独扣减</div>
+                <div class="card-desc">存在分期时，项目每期总额自动按生效分期加总</div>
               </div>
               <button type="button" class="btn-soft-add" onclick="addModalInstRow()">+ 添加一笔分期</button>
             </div>
-            <div id="modalInstList">
+            <div id="modalInstSummary" class="inst-summary" style="display:none;"></div>
+            <div id="modalInstList" oninput="refreshInstSummaryBox(this.closest('.inst-panel'))">
               ${instList.map((ins, idx) => createInstRowHtml(ins, idx)).join('')}
             </div>
           </div>
@@ -1855,15 +1892,16 @@
     } else {
       document.getElementById('editBody').innerHTML = `
         <div class="f-group"><label>名称</label><input type="text" id="edName" value="${escapeAttr(it.name)}" /></div>
-        <div class="f-group"><label>默认每期金额（元）</label><input type="number" step="0.01" id="edAmount" value="${it.amount || 0}" /></div>
+        <div class="f-group"><label>无分期时每期金额（元）</label><input type="number" step="0.01" id="edAmount" value="${it.amount || 0}" /></div>
         <div class="f-group"><label>默认每月几号 / 天数</label><input type="number" min="0" max="31" id="edDay" value="${it.day || 0}" /></div>
-        ${it.kind === 'expense' ? `<div class="f-group"><label>默认剩余期数（0=长期/未知）</label><input type="number" min="0" id="edTerms" value="${it.remainingTerms || 0}" /></div>` : '<div></div>'}
+        ${it.kind === 'expense' ? `<div class="f-group"><label>无分期时剩余期数（0=长期）</label><input type="number" min="0" id="edTerms" value="${it.remainingTerms || 0}" /></div>` : '<div></div>'}
         ${instEditorHtml}
         <div class="f-group full"><label>备注</label><input type="text" id="edNote" value="${escapeAttr(it.note || '')}" /></div>
       `;
     }
 
     document.getElementById('editModal').classList.add('open');
+    refreshInstSummaryBox(document.querySelector('#editBody .inst-panel'));
   }
 
   function addModalInstRow() {
@@ -1876,6 +1914,7 @@
       day: 0,
       remainingTerms: 12
     }, idx));
+    refreshInstSummaryBox(container.closest('.inst-panel'));
   }
 
   function closeEditModal() {
@@ -1894,19 +1933,22 @@
     if (modalInstContainer) {
       it.installments = collectInstFromContainer(modalInstContainer);
     }
+    const hasInst = Array.isArray(it.installments) && it.installments.length > 0;
+    const instSumAmt = hasInst ? +it.installments.reduce((s, x) => s + x.amount, 0).toFixed(2) : 0;
 
     if (it.mode === 'credit_card') {
       it.billed = Number(document.getElementById('edBilled')?.value) || 0;
-      it.amount = it.billed;
       it.unbilled = Number(document.getElementById('edUnbilled')?.value) || 0;
       it.availableLimit = Number(document.getElementById('edAvail')?.value) || 0;
       it.stmtDay = Number(document.getElementById('edStmtDay')?.value) || 0;
       it.dueDay = Number(document.getElementById('edDueDay')?.value) || 0;
+      it.amount = hasInst ? instSumAmt : it.billed;
     } else if (it.mode === 'once_date' || it.freq === 'once_date') {
       it.amount = Number(document.getElementById('edAmount')?.value) || 0;
       it.date = document.getElementById('edDate')?.value.trim() || '';
     } else {
-      it.amount = Number(document.getElementById('edAmount')?.value) || 0;
+      const rawAmt = Number(document.getElementById('edAmount')?.value) || 0;
+      it.amount = hasInst ? instSumAmt : rawAmt;
       it.day = Number(document.getElementById('edDay')?.value) || 0;
       if (it.kind === 'expense' && document.getElementById('edTerms')) {
         it.remainingTerms = Number(document.getElementById('edTerms').value) || 0;
