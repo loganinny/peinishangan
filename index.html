@@ -1249,3 +1249,1219 @@
 </script>
 </body>
 </html>
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .sub { font-size: 11px; color: var(--text-secondary); }
+
+    .header-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .select-pill, .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn:hover { background: #F1EFE9; }
+    .select-pill { font-weight: 600; background: var(--primary-soft); color: var(--primary); border-color: #C5DFD0; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 14px 16px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tab-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .horizon-switch { display: flex; gap: 4px; background: #EAE7DF; padding: 3px; border-radius: 8px; }
+    .h-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .h-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .label { font-size: 12px; color: var(--text-secondary); }
+    .val { font-size: 19px; font-weight: 700; margin-top: 2px; }
+    .sub-val { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .in-color { color: var(--primary); }
+    .out-color { color: var(--accent); }
+    .blue-color { color: var(--blue); }
+
+    .banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+    }
+    .banner.warn {
+      background: var(--accent-soft);
+      color: #8E3516;
+      border-left-color: var(--accent);
+    }
+
+    .legend { display: flex; gap: 14px; font-size: 11px; color: var(--text-secondary); align-items: center; }
+    .legend-dot { width: 10px; height: 3px; display: inline-block; margin-right: 4px; vertical-align: middle; }
+
+    .chart-inspect {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: #FAF9F6;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    svg.chart { width: 100%; height: 230px; display: block; touch-action: manipulation; }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #FCFBF9;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .row-meta { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #EFECE4;
+      color: var(--text-secondary);
+      margin-right: 4px;
+      margin-bottom: 2px;
+    }
+    .tag.in { background: var(--primary-soft); color: var(--primary); }
+    .tag.out { background: var(--accent-soft); color: var(--accent); }
+    .tag.ext { background: var(--warning-soft); color: var(--warning); }
+    .tag.mortgage { background: var(--blue-soft); color: var(--blue); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text); padding-top: 4px; }
+    .check-row input[type="checkbox"] { width: 16px; height: 16px; min-height: auto; }
+    label { font-size: 12px; color: var(--text-secondary); }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+      min-height: 36px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .submit-btn:hover { background: var(--primary-light); }
+
+    .mini-btns { display: flex; flex-direction: column; gap: 4px; min-width: 64px; }
+    .mini-btn {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .mini-btn.ext { background: var(--warning-soft); color: var(--warning); border-color: #EBD3A3; }
+    .mini-btn.del { color: var(--accent); }
+
+    .cash-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .cash-item { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .cash-item input { width: 130px; }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .grid-4, .grid-2, .grid-2-eq, .form-grid { grid-template-columns: 1fr; }
+      .cash-item input { width: 120px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="title">陪你上岸 · 全周期清零推演</div>
+      <div class="sub">推演至所有非房贷类借款全部清零为止（房贷正常月供，不计入上岸清零阻碍）</div>
+    </div>
+    <div class="header-right">
+      <select id="memberFilter" class="select-pill" onchange="render()">
+        <option value="ALL">家庭合并（本人 + 配偶）</option>
+        <option value="本人">仅看：本人</option>
+        <option value="配偶">仅看：配偶</option>
+      </select>
+      <button class="btn" onclick="exportJson()">导出备份</button>
+      <button class="btn" onclick="document.getElementById('importFile').click()">导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+      <button class="btn" onclick="resetData()">重置初始数据</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 各自手头现金 -->
+  <div class="cash-bar card">
+    <div class="cash-item">
+      <span class="label" style="font-weight:600;">本人手头现金（元）：</span>
+      <input type="number" step="0.01" id="cashSelf" class="mono" onchange="updateCash()" />
+    </div>
+    <div class="cash-item">
+      <span class="label" style="font-weight:600;">配偶手头现金（元）：</span>
+      <input type="number" step="0.01" id="cashSpouse" class="mono" onchange="updateCash()" />
+    </div>
+    <span class="sub">（每笔非房贷借款扣完即消；可随时点“修改”补全分期剩余期数或剩余本金）</span>
+  </div>
+
+  <div class="tabs">
+    <div class="tab-group">
+      <button class="tab-btn active" data-tab="flow" onclick="switchTab('flow')">上岸推演总览</button>
+      <button class="tab-btn" data-tab="ledger" onclick="switchTab('ledger')">收支与债务明细 / 记一笔</button>
+    </div>
+    <div class="horizon-switch" id="horizonSwitch">
+      <button class="h-btn active" data-h="all" onclick="setHorizon('all')">全周期直至上岸</button>
+      <button class="h-btn" data-h="90" onclick="setHorizon('90')">近期 90 天周转</button>
+    </div>
+  </div>
+
+  <!-- 视图1：上岸推演 -->
+  <section id="tab-flow" class="section active">
+    <div class="grid-4" id="summaryCards"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span id="chartTitle">全周期上岸路线图</span>
+          <div class="legend">
+            <span><i class="legend-dot" style="background:#1B4332;"></i>手头现金余额</span>
+            <span><i class="legend-dot" style="background:#C85A32;"></i>非房贷剩余负债</span>
+          </div>
+        </div>
+        <div id="flowBanner" class="banner"></div>
+        <div class="chart-inspect" id="chartInspect">
+          <span>悬停或点击曲线查看节点详情</span>
+          <span class="mono" id="inspectDetail">--</span>
+        </div>
+        <svg id="chartSvg" class="chart" viewBox="0 0 700 230" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="rightListTitle">各笔非房贷债务预计清零时间表</span></div>
+        <div id="scheduleList" class="list" style="max-height: 340px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图2：收支明细与录入 -->
+  <section id="tab-ledger" class="section">
+    <div class="grid-2-eq">
+      <div class="card">
+        <div class="card-title"><span>记一笔收入或支出 / 债务</span></div>
+        <form onsubmit="addRecord(event)" class="form-grid">
+          <div class="form-group">
+            <label>类型</label>
+            <select id="rKind" onchange="toggleRecordForm()">
+              <option value="expense">支出 / 债务（信用卡/贷款/借款/房贷）</option>
+              <option value="income">收入（工资/房租/兼职/回款）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>归属成员</label>
+            <select id="rMember">
+              <option value="本人">本人</option>
+              <option value="配偶">配偶</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>名称</label>
+            <input type="text" id="rName" placeholder="如：招行信用卡 / 携程分期 / 张三借款 / 房贷 / 工资" required />
+          </div>
+
+          <!-- 支出方式 -->
+          <div class="form-group full" id="expModeGroup">
+            <label>发生方式</label>
+            <select id="rExpMode" onchange="toggleRecordForm()">
+              <option value="monthly_day">每月固定扣款（分期贷款 / 房贷 / 固定支出）</option>
+              <option value="once_date">单次具体日期（私人借款 / 到期一次性归还，支持展期）</option>
+              <option value="credit_card">信用卡（账单日 / 还款日 / 本期 / 待出 / 额度）</option>
+            </select>
+          </div>
+
+          <!-- 收入周期 -->
+          <div class="form-group full" id="incFreqGroup" style="display:none;">
+            <label>收款周期</label>
+            <select id="rIncFreq" onchange="toggleRecordForm()">
+              <option value="monthly">月付（每月固定几号）</option>
+              <option value="quarterly">季付（每90天一次）</option>
+              <option value="semiannual">半年付（每180天一次）</option>
+              <option value="once_date">单次具体日期</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="amountGroup">
+            <label id="amountLabel">每期 / 每次金额（元）</label>
+            <input type="number" step="0.01" id="rAmount" value="0" />
+          </div>
+
+          <div class="form-group" id="dayGroup">
+            <label id="dayLabel">每月几号（1~31，未知填0）</label>
+            <input type="number" id="rDay" min="0" max="31" value="0" />
+          </div>
+
+          <div class="form-group" id="dateGroup" style="display:none;">
+            <label>具体日期（YYYY-MM-DD）</label>
+            <input type="date" id="rDate" />
+          </div>
+
+          <!-- 分期剩余期数（非房贷固定月供用） -->
+          <div class="form-group" id="termsGroup">
+            <label>剩余期数（填0表示长期持续/未知）</label>
+            <input type="number" id="rTerms" min="0" value="0" placeholder="如 12 表示还满12期清零" />
+          </div>
+
+          <div class="form-group full" id="mortgageCheckGroup">
+            <label class="check-row">
+              <input type="checkbox" id="rIsMortgage" />
+              <span>属于<strong>房贷</strong>（不计入“非房贷清零上岸目标”，但每月照常扣款）</span>
+            </label>
+          </div>
+
+          <!-- 信用卡附加字段 -->
+          <div class="form-group cc-field" style="display:none;">
+            <label>总额度（元）</label>
+            <input type="number" step="0.01" id="ccTotal" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>可用额度（元）</label>
+            <input type="number" step="0.01" id="ccAvail" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>本期账单应还（元）</label>
+            <input type="number" step="0.01" id="ccBilled" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>待出账单（元）</label>
+            <input type="number" step="0.01" id="ccUnbilled" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>账单日（每月几号，未知填0）</label>
+            <input type="number" id="ccStmtDay" min="0" max="31" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>最后还款日（每月几号，未知填0）</label>
+            <input type="number" id="ccDueDay" min="0" max="31" value="0" />
+          </div>
+
+          <div class="form-group full">
+            <label>备注（可选）</label>
+            <input type="text" id="rNote" placeholder="如：剩余本金、分期说明、还款计划等" />
+          </div>
+
+          <div class="form-group full">
+            <button type="submit" class="submit-btn">+ 保存到账本</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span id="ledgerTitle">当前账本列表（可修改 / 展期 / 删除）</span></div>
+        <div id="ledgerList" class="list"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const STORAGE_KEY = 'peinishangan_member_v4';
+  const LEGACY_KEYS = ['peinishangan_member_v3', 'peinishangan_member_v2'];
+
+  const INITIAL_DATA = {
+    cashByMember: { '本人': 0, '配偶': 0 },
+    items: [
+      { id: 'i1', member: '本人', kind: 'income', name: '收入1（日期未填暂按1号）', freq: 'monthly', amount: 30000, day: 1 },
+      { id: 'i2', member: '本人', kind: 'income', name: '收入2（日期未填暂按1号）', freq: 'monthly', amount: 6500, day: 1 },
+      { id: 'i3', member: '本人', kind: 'income', name: '收入3（日期未填暂按1号）', freq: 'monthly', amount: 7500, day: 1 },
+
+      { id: 'e_bj', member: '本人', kind: 'expense', mode: 'credit_card', name: '北京银行', stmtDay: 17, dueDay: 6, totalLimit: 27000, availableLimit: 10376.96, billed: 16000, unbilled: 623.04, amount: 16000, note: '1.6还16000，每月17出账单' },
+      { id: 'e_jt', member: '本人', kind: 'expense', mode: 'credit_card', name: '交通银行', stmtDay: 18, dueDay: 12, totalLimit: 50000, availableLimit: 10639.62, billed: 25261.13, unbilled: 14099.25, amount: 25261.13, note: '12.12还25261.13，每月18出账单' },
+      { id: 'e_hxbz', member: '本人', kind: 'expense', mode: 'credit_card', name: '华夏标准卡', stmtDay: 18, dueDay: 5, totalLimit: 30000, availableLimit: 13244.63, billed: 16000, unbilled: 755.37, amount: 16000, note: '1.5还款16000，每月18出账单' },
+      { id: 'e_hxyd', member: '本人', kind: 'expense', mode: 'credit_card', name: '华夏易达金卡', stmtDay: 18, dueDay: 5, totalLimit: 146500, availableLimit: 22342.19, billed: 0, unbilled: 124157.81, amount: 0, note: '1.5还款，每月18日出账单' },
+      { id: 'e_zs', member: '本人', kind: 'expense', mode: 'credit_card', name: '招商银行', stmtDay: 0, dueDay: 13, totalLimit: 15000, availableLimit: 15000, billed: 0, unbilled: 0, amount: 0, note: '12.13还款0' },
+      { id: 'e_xy', member: '本人', kind: 'expense', mode: 'credit_card', name: '兴业银行', stmtDay: 15, dueDay: 3, totalLimit: 104000, availableLimit: 33650.10, billed: 33049.90, unbilled: 37300, amount: 33049.90, note: '1.3还款33049.90，每月15日出账单' },
+      { id: 'e_gs', member: '本人', kind: 'expense', mode: 'credit_card', name: '工商银行', stmtDay: 12, dueDay: 5, totalLimit: 100000, availableLimit: 36690.15, billed: 0, unbilled: 63309.85, amount: 0, note: '1.5还款0，12日出账单' },
+      { id: 'e_zx', member: '本人', kind: 'expense', mode: 'credit_card', name: '中信银行', stmtDay: 8, dueDay: 27, totalLimit: 85000, availableLimit: 21049.69, billed: 22433.16, unbilled: 41517.15, amount: 22433.16, note: '12.27还款22433.16，8日出账单' },
+      { id: 'e_gd', member: '本人', kind: 'expense', mode: 'credit_card', name: '光大4429', stmtDay: 1, dueDay: 20, totalLimit: 68600, availableLimit: 47660, billed: 1221.32, unbilled: 19718.68, amount: 1221.32, note: '12.20还款1221.32，每月1日出账单' },
+      { id: 'e_xc', member: '本人', kind: 'expense', mode: 'monthly_day', name: '携程', day: 20, amount: 28693.31, stepAfter: 2, stepAmount: 12176.98, remainingTerms: 12, note: '12月20日还28693.31，两期后每期降为12176.98（暂设总12期，可修改）' },
+      { id: 'e_nyfb', member: '本人', kind: 'expense', mode: 'monthly_day', name: '南银法巴', day: 20, amount: 9339.86, remainingTerms: 12, note: '12月20日，每期9339.86（暂设12期，可修改）' },
+      { id: 'e_fd24', member: '本人', kind: 'expense', mode: 'monthly_day', isMortgage: true, name: '房贷（24年）', day: 0, amount: 5231.52, remainingTerms: 288, note: '房贷不计入非房贷上岸清零（扣款日未填暂记0）' },
+      { id: 'e_fd20', member: '本人', kind: 'expense', mode: 'monthly_day', isMortgage: true, name: '房贷（20年）', day: 0, amount: 2473.47, remainingTerms: 240, note: '房贷不计入非房贷上岸清零（扣款日未填暂记0）' },
+
+      { id: 'p_zx9187', member: '配偶', kind: 'expense', mode: 'credit_card', name: '中信9187', stmtDay: 17, dueDay: 6, totalLimit: 23562.04, availableLimit: 0, billed: 0, unbilled: 0, amount: 0, note: '1月6日还0，额度23562.04，17日出' },
+      { id: 'p_zx1886', member: '配偶', kind: 'expense', mode: 'credit_card', name: '中信1886', stmtDay: 0, dueDay: 6, totalLimit: 0, availableLimit: 22768.92, billed: 26438.80, unbilled: 0, amount: 26438.80, note: '1月6日还26438.80，可用22768.92' },
+      { id: 'p_hxbz', member: '配偶', kind: 'expense', mode: 'credit_card', name: '华夏标准', stmtDay: 4, dueDay: 23, totalLimit: 61300, availableLimit: 18390, billed: 4177.56, unbilled: 38732.44, amount: 4177.56, note: '12月23日还4177.56，每月4日出账单' },
+      { id: 'p_ydj', member: '配偶', kind: 'expense', mode: 'credit_card', name: '易达金', stmtDay: 0, dueDay: 23, totalLimit: 0, availableLimit: 9.2, billed: 4216.44, unbilled: 0, amount: 4216.44, note: '12月23日还4216.44，可用9.2' },
+      { id: 'p_mt', member: '配偶', kind: 'expense', mode: 'monthly_day', name: '美团', day: 6, amount: 4080.52, remainingTerms: 12, note: '12月6日还4080.52（暂设12期，可修改）' },
+      { id: 'p_yzd', member: '配偶', kind: 'expense', mode: 'monthly_day', name: '易招贷', day: 0, amount: 0, remainingTerms: 0, note: '未提供数据，归零' }
+    ]
+  };
+
+  function loadInitial() {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const k of LEGACY_KEYS) {
+        if (localStorage.getItem(k)) {
+          raw = localStorage.getItem(k);
+          break;
+        }
+      }
+    }
+    if (!raw) return JSON.parse(JSON.stringify(INITIAL_DATA));
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        cashByMember: {
+          '本人': Number(parsed?.cashByMember?.['本人']) || 0,
+          '配偶': Number(parsed?.cashByMember?.['配偶']) || 0
+        },
+        items: Array.isArray(parsed?.items) ? parsed.items : JSON.parse(JSON.stringify(INITIAL_DATA.items))
+      };
+    } catch {
+      return JSON.parse(JSON.stringify(INITIAL_DATA));
+    }
+  }
+
+  let db = loadInitial();
+  let horizon = 'all'; // 'all' | '90'
+  let activeSeries = [];
+
+  function save() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  }
+
+  function resetData() {
+    if (!confirm('确定要重置为初始预设数据吗？当前修改将被覆盖。')) return;
+    db = JSON.parse(JSON.stringify(INITIAL_DATA));
+    save();
+    syncCashInputs();
+    render();
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `陪你上岸-全周期备份-${fmtDate(new Date())}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importJson(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!Array.isArray(parsed.items)) throw new Error('格式无效');
+        db = {
+          cashByMember: {
+            '本人': Number(parsed?.cashByMember?.['本人']) || 0,
+            '配偶': Number(parsed?.cashByMember?.['配偶']) || 0
+          },
+          items: parsed.items
+        };
+        save();
+        syncCashInputs();
+        render();
+        alert('备份导入成功！');
+      } catch {
+        alert('导入失败：请选择有效的 JSON 备份文件。');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function syncCashInputs() {
+    document.getElementById('cashSelf').value = db.cashByMember['本人'] || 0;
+    document.getElementById('cashSpouse').value = db.cashByMember['配偶'] || 0;
+  }
+
+  function updateCash() {
+    db.cashByMember['本人'] = Number(document.getElementById('cashSelf').value) || 0;
+    db.cashByMember['配偶'] = Number(document.getElementById('cashSpouse').value) || 0;
+    save();
+    render();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.getElementById('horizonSwitch').style.display = name === 'flow' ? 'flex' : 'none';
+  }
+
+  function setHorizon(h) {
+    horizon = h;
+    document.querySelectorAll('.h-btn').forEach(b => b.classList.toggle('active', b.dataset.h === h));
+    render();
+  }
+
+  function toggleRecordForm() {
+    const kind = document.getElementById('rKind').value;
+    const isInc = kind === 'income';
+    document.getElementById('expModeGroup').style.display = isInc ? 'none' : 'flex';
+    document.getElementById('incFreqGroup').style.display = isInc ? 'flex' : 'none';
+
+    const expMode = document.getElementById('rExpMode').value;
+    const incFreq = document.getElementById('rIncFreq').value;
+
+    const isCC = !isInc && expMode === 'credit_card';
+    const isOnce = (isInc && incFreq === 'once_date') || (!isInc && expMode === 'once_date');
+    const isIntervalDays = isInc && (incFreq === 'quarterly' || incFreq === 'semiannual');
+    const isMonthlyExp = !isInc && expMode === 'monthly_day';
+
+    document.querySelectorAll('.cc-field').forEach(el => el.style.display = isCC ? 'flex' : 'none');
+    document.getElementById('amountGroup').style.display = isCC ? 'none' : 'flex';
+    document.getElementById('dateGroup').style.display = isOnce ? 'flex' : 'none';
+    document.getElementById('dayGroup').style.display = (isCC || isOnce) ? 'none' : 'flex';
+    document.getElementById('termsGroup').style.display = isMonthlyExp ? 'flex' : 'none';
+    document.getElementById('mortgageCheckGroup').style.display = !isInc ? 'block' : 'none';
+
+    document.getElementById('dayLabel').textContent = isIntervalDays
+      ? '距离下次到账还有多少天'
+      : '每月几号（1~31，未知填0）';
+  }
+
+  function fmtDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function daysInMonth(year, monthIndex) {
+    return new Date(year, monthIndex + 1, 0).getDate();
+  }
+
+  function matchesMonthlyDay(dateObj, targetDay) {
+    const d = Number(targetDay) || 0;
+    if (d <= 0) return false;
+    const maxDom = daysInMonth(dateObj.getFullYear(), dateObj.getMonth());
+    return dateObj.getDate() === Math.min(d, maxDom);
+  }
+
+  function getFilteredItems() {
+    const member = document.getElementById('memberFilter').value;
+    return db.items.filter(i => member === 'ALL' || i.member === member);
+  }
+
+  function getStartCash() {
+    const member = document.getElementById('memberFilter').value;
+    if (member === 'ALL') {
+      return (db.cashByMember['本人'] || 0) + (db.cashByMember['配偶'] || 0);
+    }
+    return db.cashByMember[member] || 0;
+  }
+
+  function calcItemInitialDebt(item) {
+    if (item.kind !== 'expense' || item.isMortgage) return 0;
+    if (item.mode === 'credit_card') {
+      return +((Number(item.billed) || 0) + (Number(item.unbilled) || 0)).toFixed(2);
+    }
+    if (item.mode === 'once_date') {
+      return +(Number(item.amount) || 0).toFixed(2);
+    }
+    const terms = Number(item.remainingTerms) || 0;
+    if (terms <= 0) return 0;
+    let sum = 0;
+    for (let k = 0; k < terms; k++) {
+      if (item.stepAfter && k >= item.stepAfter && item.stepAmount !== undefined) {
+        sum += Number(item.stepAmount) || 0;
+      } else {
+        sum += Number(item.amount) || 0;
+      }
+    }
+    return +sum.toFixed(2);
+  }
+
+  // 全周期逐日推演（最多 3650 天 = 10 年），直到所有非房贷债务剩余额为 0 且资金链转正
+  function simulateAllTime() {
+    const startCash = getStartCash();
+    let bal = startCash;
+    const items = getFilteredItems();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const expState = items.filter(i => i.kind === 'expense').map(i => {
+      const initDebt = calcItemInitialDebt(i);
+      return {
+        ...i,
+        count: 0,
+        curBilled: i.mode === 'credit_card' ? (Number(i.billed) || 0) : (Number(i.amount) || 0),
+        curUnbilled: i.mode === 'credit_card' ? (Number(i.unbilled) || 0) : 0,
+        remDebt: initDebt,
+        initDebt,
+        clearedDate: initDebt === 0 && !i.isMortgage ? '已清零' : null,
+        clearedOffset: initDebt === 0 && !i.isMortgage ? 0 : null,
+        unscheduled: !i.isMortgage && initDebt > 0 && (
+          (i.mode === 'credit_card' && (!i.dueDay || i.dueDay <= 0)) ||
+          (i.mode === 'monthly_day' && (!i.day || i.day <= 0)) ||
+          (i.mode === 'once_date' && !i.date)
+        )
+      };
+    });
+
+    const initialNonMortgageDebt = +expState.reduce((s, e) => s + e.initDebt, 0).toFixed(2);
+    const hasUnscheduledDebt = expState.some(e => e.unscheduled);
+
+    const daily90 = [];
+    const monthlySeries = [];
+    let minBalAll = bal;
+    let minBalDate = fmtDate(today);
+    let firstDeficit = null;
+    let payoffInfo = null; // 全部非房贷债务清零日
+    let fullLandingInfo = null; // 非房贷清零且现金余额 >= 0 的真正上岸日
+
+    const MAX_DAYS = 3650; // 10年上限
+    let simDays = 365;
+
+    for (let offset = 0; offset < MAX_DAYS; offset++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + offset);
+      const dom = d.getDate();
+      const ymd = fmtDate(d);
+      const label = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(dom).padStart(2, '0')}`;
+      const shortLabel = `${d.getMonth() + 1}月${dom}日`;
+      const dayEvents = [];
+
+      // 1. 收入
+      items.filter(i => i.kind === 'income').forEach(inc => {
+        let hit = false;
+        const incDay = Number(inc.day) || 0;
+        if (inc.freq === 'monthly') hit = matchesMonthlyDay(d, incDay);
+        else if (inc.freq === 'quarterly') hit = (incDay > 0 && offset >= incDay && (offset - incDay) % 90 === 0);
+        else if (inc.freq === 'semiannual') hit = (incDay > 0 && offset >= incDay && (offset - incDay) % 180 === 0);
+        else if (inc.freq === 'once_date') hit = (inc.date === ymd);
+
+        const amt = Number(inc.amount) || 0;
+        if (hit && amt > 0) {
+          bal = +(bal + amt).toFixed(2);
+          dayEvents.push({ name: `${inc.name}（收入）`, amt: +amt });
+        }
+      });
+
+      // 2. 支出与债务扣减
+      expState.forEach(exp => {
+        let outAmt = 0;
+        let hit = false;
+
+        if (exp.mode === 'once_date') {
+          if (exp.date && exp.date === ymd && exp.count === 0) {
+            hit = true;
+            outAmt = Number(exp.amount) || 0;
+            exp.count++;
+          }
+        } else if (exp.mode === 'credit_card') {
+          if (matchesMonthlyDay(d, exp.stmtDay) && exp.curUnbilled > 0) {
+            exp.curBilled = +(exp.curBilled + exp.curUnbilled).toFixed(2);
+            exp.curUnbilled = 0;
+          }
+          if (matchesMonthlyDay(d, exp.dueDay) && exp.curBilled > 0) {
+            hit = true;
+            outAmt = Number(exp.curBilled) || 0;
+            exp.curBilled = 0;
+          }
+        } else {
+          const maxTerms = Number(exp.remainingTerms) || 0;
+          const canRun = maxTerms === 0 || exp.count < maxTerms;
+          if (canRun && matchesMonthlyDay(d, exp.day)) {
+            hit = true;
+            if (exp.stepAfter && exp.count >= exp.stepAfter && exp.stepAmount !== undefined) {
+              outAmt = Number(exp.stepAmount) || 0;
+            } else {
+              outAmt = Number(exp.amount) || 0;
+            }
+            exp.count++;
+          }
+        }
+
+        if (hit && outAmt > 0) {
+          bal = +(bal - outAmt).toFixed(2);
+          dayEvents.push({ name: exp.name, amt: -outAmt });
+
+          if (!exp.isMortgage && exp.remDebt > 0) {
+            exp.remDebt = Math.max(0, +(exp.remDebt - outAmt).toFixed(2));
+            if (exp.remDebt === 0 && !exp.clearedDate) {
+              exp.clearedDate = label;
+              exp.clearedOffset = offset;
+            }
+          }
+        }
+      });
+
+      const remTotalDebt = +expState.reduce((s, e) => s + (e.isMortgage ? 0 : e.remDebt), 0).toFixed(2);
+
+      if (bal < minBalAll) {
+        minBalAll = bal;
+        minBalDate = label;
+      }
+      if (bal < 0 && !firstDeficit) {
+        firstDeficit = { label, shortLabel, gap: Math.abs(bal), offset };
+      }
+
+      if (remTotalDebt === 0 && !hasUnscheduledDebt && !payoffInfo) {
+        payoffInfo = { label, offset };
+      }
+      if (payoffInfo && bal >= 0 && !fullLandingInfo) {
+        fullLandingInfo = { label, offset };
+      }
+
+      if (offset < 90) {
+        daily90.push({
+          offset,
+          label: shortLabel,
+          fullDate: label,
+          bal,
+          remDebt: remTotalDebt,
+          deficit: bal < 0,
+          events: dayEvents
+        });
+      }
+
+      // 每月末或最后一天采样用于全周期走势图
+      const nextDay = new Date(d);
+      nextDay.setDate(d.getDate() + 1);
+      const isMonthEnd = nextDay.getDate() === 1;
+
+      if (isMonthEnd || offset === 0) {
+        monthlySeries.push({
+          offset,
+          label: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}`,
+          fullDate: label,
+          bal,
+          remDebt: remTotalDebt,
+          deficit: bal < 0,
+          events: dayEvents
+        });
+      }
+
+      // 确定模拟终止点：至少跑满 180 天；若已全部上岸再多展示 3 个月余波；若无法清零则跑满 36 个月
+      if (fullLandingInfo && offset >= Math.max(180, fullLandingInfo.offset + 90)) {
+        simDays = offset + 1;
+        break;
+      }
+      if (!fullLandingInfo && offset >= 1095 && (hasUnscheduledDebt || initialNonMortgageDebt === 0)) {
+        simDays = offset + 1;
+        break;
+      }
+      if (offset === MAX_DAYS - 1) {
+        simDays = MAX_DAYS;
+      }
+    }
+
+    return {
+      startCash,
+      initialNonMortgageDebt,
+      hasUnscheduledDebt,
+      minBalAll,
+      minBalDate,
+      firstDeficit,
+      payoffInfo,
+      fullLandingInfo,
+      daily90,
+      monthlySeries,
+      expState,
+      items
+    };
+  }
+
+  function render() {
+    const member = document.getElementById('memberFilter').value;
+    const viewLabel = member === 'ALL' ? '家庭合并' : member;
+    const sim = simulateAllTime();
+
+    document.getElementById('ledgerTitle').textContent = `账本列表（${viewLabel}）`;
+
+    // 顶部 4 张核心卡片
+    let landingTitle = '预计正式上岸日';
+    let landingMain = '计算中';
+    let landingSub = '';
+
+    if (sim.initialNonMortgageDebt === 0) {
+      landingMain = '已无非房贷负债';
+      landingSub = '当前非房贷债务为 0';
+    } else if (sim.hasUnscheduledDebt) {
+      landingMain = '待补全还款日/期数';
+      landingSub = '有非房贷债务未设扣款日';
+    } else if (sim.fullLandingInfo) {
+      landingMain = sim.fullLandingInfo.label;
+      const months = (sim.fullLandingInfo.offset / 30).toFixed(1);
+      landingSub = `距今 ${sim.fullLandingInfo.offset} 天（约 ${months} 个月）`;
+    } else {
+      landingMain = '超 10 年未清零';
+      landingSub = '请检查分期期数或收支缺口';
+    }
+
+    const totalMortgageMonthly = sim.items
+      .filter(i => i.kind === 'expense' && i.isMortgage)
+      .reduce((s, i) => s + (Number(i.amount) || 0), 0);
+
+    document.getElementById('summaryCards').innerHTML = `
+      <div class="card">
+        <div class="label">${viewLabel}·${landingTitle}</div>
+        <div class="val mono in-color">${landingMain}</div>
+        <div class="sub-val">${landingSub}</div>
+      </div>
+      <div class="card">
+        <div class="label">${viewLabel}·当前非房贷总负债</div>
+        <div class="val mono out-color">¥${sim.initialNonMortgageDebt.toLocaleString()}</div>
+        <div class="sub-val">含信用卡已出/待出 + 分期贷款</div>
+      </div>
+      <div class="card">
+        <div class="label">${viewLabel}·全周期最低余额</div>
+        <div class="val mono ${sim.minBalAll < 0 ? 'out-color' : 'in-color'}">¥${sim.minBalAll.toLocaleString()}</div>
+        <div class="sub-val">出现在 ${sim.minBalDate}</div>
+      </div>
+      <div class="card">
+        <div class="label">${viewLabel}·房贷月供（长期保留）</div>
+        <div class="val mono blue-color">¥${totalMortgageMonthly.toLocaleString()}/月</div>
+        <div class="sub-val">已计入现金流，不阻断上岸</div>
+      </div>
+    `;
+
+    // 提示横幅
+    const banner = document.getElementById('flowBanner');
+    if (sim.firstDeficit) {
+      banner.className = 'banner warn';
+      banner.innerHTML = `【${viewLabel}】周转预警：预计 <strong>${sim.firstDeficit.label}</strong> 出现首次资金缺口 <strong>¥${sim.firstDeficit.gap.toLocaleString()}</strong>（全周期最大缺口出现在 ${sim.minBalDate}，为 ¥${Math.abs(Math.min(0, sim.minBalAll)).toLocaleString()}）。`;
+    } else if (sim.fullLandingInfo) {
+      banner.className = 'banner';
+      banner.innerHTML = `【${viewLabel}】全程无资金断裂风险！所有非房贷债务将于 <strong>${sim.fullLandingInfo.label}</strong> 全部清零，届时现金结余将转入正向积累。`;
+    } else {
+      banner.className = 'banner';
+      banner.innerHTML = `【${viewLabel}】当前手头现金 ¥${sim.startCash.toLocaleString()}，请在账本中确认各笔分期的“剩余期数”与扣款日以精确锁定上岸日期。`;
+    }
+
+    // 图表切换
+    const series = horizon === '90' ? sim.daily90 : sim.monthlySeries;
+    activeSeries = series;
+    document.getElementById('chartTitle').textContent = horizon === '90'
+      ? `近期 90 天现金流与负债走势（${viewLabel}）`
+      : `全周期上岸路线图：现金积累 vs 负债清零（${viewLabel}）`;
+
+    renderDualChart(series, horizon === '90');
+    if (series.length) updateInspect(series[0]);
+
+    // 右侧列表：展示所有非房贷债务的清零时间表
+    document.getElementById('rightListTitle').textContent = `非房贷债务清零排期（共 ${sim.expState.filter(e => !e.isMortgage && e.initDebt > 0).length} 笔）`;
+    const debtRows = sim.expState
+      .filter(e => !e.isMortgage && (e.initDebt > 0 || e.amount > 0))
+      .sort((a, b) => (a.clearedOffset ?? 99999) - (b.clearedOffset ?? 99999));
+
+    document.getElementById('scheduleList').innerHTML = debtRows.length
+      ? debtRows.map(e => {
+        const statusTag = e.unscheduled
+          ? `<span class="tag ext">缺扣款日</span>`
+          : (e.clearedDate
+            ? `<span class="tag in">${e.clearedDate} 清零</span>`
+            : `<span class="tag out">未设总期数</span>`);
+        const detailText = e.mode === 'credit_card'
+          ? `已出 ¥${(e.billed || 0).toLocaleString()} + 待出 ¥${(e.unbilled || 0).toLocaleString()}`
+          : (e.remainingTerms ? `剩 ${e.remainingTerms} 期 · 总计 ¥${e.initDebt.toLocaleString()}` : `每期 ¥${(e.amount || 0).toLocaleString()}`);
+
+        return `
+          <div class="row">
+            <div>
+              <div>
+                ${statusTag}
+                <span class="tag">${e.member}</span>
+                <strong style="font-size:13px;">${e.name}</strong>
+              </div>
+              <div class="row-meta">${detailText}</div>
+            </div>
+            <div class="mono out-color" style="font-weight:700; font-size:13px;">
+              ¥${e.initDebt.toLocaleString()}
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<div class="sub">当前视图下暂无非房贷债务</div>';
+
+    // 账本明细列表
+    document.getElementById('ledgerList').innerHTML = sim.items.map(item => {
+      if (item.kind === 'income') {
+        let freqText = `每月${item.day || 0}号`;
+        if (item.freq === 'once_date') freqText = `日期 ${item.date || '未填'}`;
+        else if (item.freq === 'quarterly') freqText = `季付（${item.day || 0}天后起，每90天）`;
+        else if (item.freq === 'semiannual') freqText = `半年付（${item.day || 0}天后起，每180天）`;
+
+        return `
+          <div class="row">
+            <div>
+              <div><span class="tag in">收入</span><span class="tag">${item.member}</span><strong>${item.name}</strong></div>
+              <div class="row-meta">${freqText} · <span class="mono in-color">+¥${(item.amount || 0).toLocaleString()}</span></div>
+              ${item.note ? `<div class="row-meta">${item.note}</div>` : ''}
+            </div>
+            <div class="mini-btns">
+              <button class="mini-btn" onclick="editItem('${item.id}')">修改</button>
+              <button class="mini-btn del" onclick="delItem('${item.id}')">删除</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.mode === 'credit_card') {
+        const totalCardDebt = (Number(item.billed) || 0) + (Number(item.unbilled) || 0);
+        return `
+          <div class="row">
+            <div>
+              <div><span class="tag out">信用卡</span><span class="tag">${item.member}</span><strong>${item.name}</strong></div>
+              <div class="row-meta">
+                账单日：${item.stmtDay || 0}号 · 还款日：${item.dueDay || 0}号 · 待清零负债 <span class="mono out-color">¥${totalCardDebt.toLocaleString()}</span><br/>
+                总额度 <span class="mono">${item.totalLimit || 0}</span> · 可用 <span class="mono">${item.availableLimit || 0}</span> · 本期 <span class="mono out-color">${item.billed || 0}</span> · 待出 <span class="mono">${item.unbilled || 0}</span>
+              </div>
+              ${item.note ? `<div class="row-meta">${item.note}</div>` : ''}
+            </div>
+            <div class="mini-btns">
+              <button class="mini-btn" onclick="editItem('${item.id}')">修改</button>
+              <button class="mini-btn del" onclick="delItem('${item.id}')">删除</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const isOnce = item.mode === 'once_date';
+      const timeText = isOnce ? `约定日期：${item.date || '未填'}` : `每月${item.day || 0}号`;
+      const termText = (!isOnce && item.remainingTerms) ? ` · 剩 ${item.remainingTerms} 期` : '';
+      const extraStep = item.stepAfter ? `（${item.stepAfter}期后降为 ${item.stepAmount}）` : '';
+      return `
+        <div class="row">
+          <div>
+            <div>
+              ${item.isMortgage ? '<span class="tag mortgage">房贷保留</span>' : `<span class="tag out">${isOnce ? '单次/借款' : '分期/支出'}</span>`}
+              <span class="tag">${item.member}</span>
+              <strong>${item.name}</strong>
+              ${item.extCount ? `<span class="tag ext">已展期${item.extCount}次</span>` : ''}
+            </div>
+            <div class="row-meta">${timeText}${termText} · 金额 <span class="mono out-color">¥${(item.amount || 0).toLocaleString()}</span>${extraStep}</div>
+            ${item.note ? `<div class="row-meta">${item.note}</div>` : ''}
+          </div>
+          <div class="mini-btns">
+            ${isOnce ? `<button class="mini-btn ext" onclick="extendItem('${item.id}')">展期</button>` : ''}
+            <button class="mini-btn" onclick="editItem('${item.id}')">修改</button>
+            <button class="mini-btn del" onclick="delItem('${item.id}')">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateInspect(pt) {
+    if (!pt) return;
+    const evText = (pt.events && pt.events.length)
+      ? ` ｜ 当日变动：${pt.events.map(e => `${e.name} ${e.amt > 0 ? '+' : ''}${e.amt.toLocaleString()}`).join('；')}`
+      : '';
+    document.getElementById('inspectDetail').textContent =
+      `${pt.fullDate} ｜ 现金余额 ¥${pt.bal.toLocaleString()} ｜ 剩余非房贷负债 ¥${pt.remDebt.toLocaleString()}${evText}`;
+  }
+
+  function renderDualChart(series, isDaily) {
+    const svg = document.getElementById('chartSvg');
+    const W = 700, H = 230, P = 32;
+    if (!series.length) {
+      svg.innerHTML = '';
+      return;
+    }
+
+    const allVals = [...series.map(p => p.bal), ...series.map(p => p.remDebt), 0];
+    const maxV = Math.max(...allVals, 10000);
+    const minV = Math.min(...allVals, -5000);
+    const span = (maxV - minV) || 1;
+
+    const x = i => P + (i / Math.max(series.length - 1, 1)) * (W - P * 2);
+    const y = v => H - P - ((v - minV) / span) * (H - P * 2);
+
+    const balPts = series.map((p, i) => `${x(i).toFixed(1)},${y(p.bal).toFixed(1)}`).join(' ');
+    const debtPts = series.map((p, i) => `${x(i).toFixed(1)},${y(p.remDebt).toFixed(1)}`).join(' ');
+    const zY = y(0).toFixed(1);
+
+    const midIdx = Math.floor(series.length / 2);
+    const endIdx = series.length - 1;
+
+    svg.innerHTML = `
+      <line x1="${P}" y1="${zY}" x2="${W - P}" y2="${zY}" stroke="#CBD5E1" stroke-width="1" />
+      <text x="2" y="${zY}" font-size="10" fill="#64748B">0</text>
+      <polyline fill="none" stroke="#C85A32" stroke-width="2" stroke-dasharray="4 3" points="${debtPts}" />
+      <polyline fill="none" stroke="#1B4332" stroke-width="2.4" points="${balPts}" />
+      <line id="hoverLine" x1="${P}" y1="12" x2="${P}" y2="${H - 22}" stroke="#1B4332" stroke-width="1" stroke-dasharray="3 3" opacity="0.55" />
+      <text x="${P}" y="${H - 6}" font-size="10" fill="#64748B">${series[0].label}</text>
+      <text x="${x(midIdx)}" y="${H - 6}" font-size="10" fill="#64748B">${series[midIdx].label}</text>
+      <text x="${W - P - 36}" y="${H - 6}" font-size="10" fill="#64748B">${series[endIdx].label}</text>
+    `;
+
+    const handlePointer = (clientX) => {
+      if (!activeSeries.length) return;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.min(Math.max((clientX - rect.left) / rect.width, 0), 1);
+      const idx = Math.round(ratio * (activeSeries.length - 1));
+      const pt = activeSeries[idx];
+      const line = svg.querySelector('#hoverLine');
+      if (line) {
+        line.setAttribute('x1', x(idx).toFixed(1));
+        line.setAttribute('x2', x(idx).toFixed(1));
+      }
+      updateInspect(pt);
+    };
+
+    svg.onmousemove = (e) => handlePointer(e.clientX);
+    svg.onclick = (e) => handlePointer(e.clientX);
+    svg.ontouchmove = (e) => {
+      if (e.touches && e.touches[0]) handlePointer(e.touches[0].clientX);
+    };
+  }
+
+  function addRecord(e) {
+    e.preventDefault();
+    const kind = document.getElementById('rKind').value;
+    const member = document.getElementById('rMember').value;
+    const name = document.getElementById('rName').value.trim();
+    const note = document.getElementById('rNote').value.trim();
+    if (!name) return;
+
+    if (kind === 'income') {
+      const freq = document.getElementById('rIncFreq').value;
+      db.items.push({
+        id: 'i_' + Date.now(),
+        member,
+        kind: 'income',
+        name,
+        freq,
+        amount: Number(document.getElementById('rAmount').value) || 0,
+        day: Number(document.getElementById('rDay').value) || 0,
+        date: document.getElementById('rDate').value || '',
+        note
+      });
+    } else {
+      const mode = document.getElementById('rExpMode').value;
+      const isMortgage = document.getElementById('rIsMortgage').checked;
+      if (mode === 'credit_card') {
+        const billed = Number(document.getElementById('ccBilled').value) || 0;
+        db.items.push({
+          id: 'e_' + Date.now(),
+          member,
+          kind: 'expense',
+          mode: 'credit_card',
+          isMortgage: false,
+          name,
+          totalLimit: Number(document.getElementById('ccTotal').value) || 0,
+          availableLimit: Number(document.getElementById('ccAvail').value) || 0,
+          billed,
+          unbilled: Number(document.getElementById('ccUnbilled').value) || 0,
+          stmtDay: Number(document.getElementById('ccStmtDay').value) || 0,
+          dueDay: Number(document.getElementById('ccDueDay').value) || 0,
+          amount: billed,
+          note
+        });
+      } else {
+        db.items.push({
+          id: 'e_' + Date.now(),
+          member,
+          kind: 'expense',
+          mode,
+          isMortgage,
+          name,
+          amount: Number(document.getElementById('rAmount').value) || 0,
+          day: Number(document.getElementById('rDay').value) || 0,
+          date: document.getElementById('rDate').value || '',
+          remainingTerms: Number(document.getElementById('rTerms').value) || 0,
+          note
+        });
+      }
+    }
+
+    save();
+    e.target.reset();
+    toggleRecordForm();
+    render();
+  }
+
+  function editItem(id) {
+    const it = db.items.find(x => x.id === id);
+    if (!it) return;
+    if (it.mode === 'credit_card') {
+      const billed = prompt(`【${it.member}·${it.name}】本期账单应还（当前 ${it.billed || 0}）：`, it.billed || 0);
+      if (billed === null) return;
+      const unbilled = prompt(`【${it.member}·${it.name}】待出账单（当前 ${it.unbilled || 0}）：`, it.unbilled || 0);
+      if (unbilled === null) return;
+      const avail = prompt(`【${it.member}·${it.name}】可用额度（当前 ${it.availableLimit || 0}）：`, it.availableLimit || 0);
+      if (avail === null) return;
+      const stmt = prompt(`【${it.member}·${it.name}】账单日 1~31（当前 ${it.stmtDay || 0}）：`, it.stmtDay || 0);
+      if (stmt === null) return;
+      const due = prompt(`【${it.member}·${it.name}】最后还款日 1~31（当前 ${it.dueDay || 0}）：`, it.dueDay || 0);
+      if (due === null) return;
+      const note = prompt(`【${it.member}·${it.name}】备注：`, it.note || '');
+      if (note === null) return;
+
+      it.billed = Number(billed) || 0;
+      it.amount = it.billed;
+      it.unbilled = Number(unbilled) || 0;
+      it.availableLimit = Number(avail) || 0;
+      it.stmtDay = Number(stmt) || 0;
+      it.dueDay = Number(due) || 0;
+      it.note = note.trim();
+    } else {
+      const amt = prompt(`【${it.member}·${it.name}】每期/每次金额（当前 ${it.amount || 0}）：`, it.amount || 0);
+      if (amt === null) return;
+      it.amount = Number(amt) || 0;
+      if (it.mode === 'once_date' || it.freq === 'once_date') {
+        const dt = prompt(`【${it.member}·${it.name}】日期 YYYY-MM-DD（当前 ${it.date || ''}）：`, it.date || '');
+        if (dt === null) return;
+        it.date = dt.trim();
+      } else {
+        const dy = prompt(`【${it.member}·${it.name}】每月几号 / 天数（当前 ${it.day || 0}）：`, it.day || 0);
+        if (dy === null) return;
+        it.day = Number(dy) || 0;
+        if (it.kind === 'expense') {
+          const terms = prompt(`【${it.member}·${it.name}】剩余期数（填0表示长期持续，当前 ${it.remainingTerms || 0}）：`, it.remainingTerms || 0);
+          if (terms === null) return;
+          it.remainingTerms = Number(terms) || 0;
+        }
+      }
+      const note = prompt(`【${it.member}·${it.name}】备注：`, it.note || '');
+      if (note !== null) it.note = note.trim();
+    }
+    save();
+    render();
+  }
+
+  function extendItem(id) {
+    const it = db.items.find(x => x.id === id);
+    if (!it) return;
+    const base = it.date ? new Date(it.date + 'T00:00:00') : new Date();
+    const val = prompt(`【${it.member}·${it.name}】当前日期 ${it.date || '未设'}。输入顺延天数（如 30）或新日期（YYYY-MM-DD）：`, '30');
+    if (!val) return;
+    const t = val.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+      it.date = t;
+    } else {
+      const days = parseInt(t, 10);
+      if (!isNaN(days) && days > 0) {
+        base.setDate(base.getDate() + days);
+        it.date = fmtDate(base);
+      }
+    }
+    it.extCount = (it.extCount || 0) + 1;
+    save();
+    render();
+  }
+
+  function delItem(id) {
+    db.items = db.items.filter(x => x.id !== id);
+    save();
+    render();
+  }
+
+  syncCashInputs();
+  toggleRecordForm();
+  render();
+</script>
+</body>
+</html>
