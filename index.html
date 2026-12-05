@@ -32,7 +32,7 @@
       color: var(--text);
       font-size: 15px;
       line-height: 1.6;
-      padding-bottom: 96px;
+      padding-bottom: 48px;
     }
     .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
@@ -69,6 +69,8 @@
       cursor: pointer;
     }
     .btn:hover { background: #EFECE4; }
+    .btn.danger { color: var(--accent); border-color: #E8C5B8; background: #FFF9F7; }
+    .btn.danger:hover { background: var(--accent-soft); }
     .select-pill {
       background: var(--primary-soft);
       color: var(--primary);
@@ -446,6 +448,25 @@
     .act-btn.ext { background: var(--warning-soft); color: var(--warning); border-color: #E8CF96; }
     .act-btn.del { color: var(--accent); }
 
+    /* 最底部数据安全与重置区 */
+    footer.data-footer {
+      max-width: 1200px;
+      margin: 24px auto 0;
+      padding: 0 20px;
+    }
+    .footer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .footer-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
     /* 弹窗 */
     .modal-bg {
       position: fixed;
@@ -496,10 +517,6 @@
         <option value="本人">仅看：本人</option>
         <option value="配偶">仅看：配偶</option>
       </select>
-      <button class="btn" onclick="exportJson()">导出备份</button>
-      <button class="btn" onclick="document.getElementById('importFile').click()">导入备份</button>
-      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
-      <button class="btn" onclick="resetData()">重置初始数据</button>
     </div>
   </div>
 </header>
@@ -757,6 +774,22 @@
     </div>
   </section>
 </div>
+
+<!-- 放在最底部的备份与重置区，避免日常误触 -->
+<footer class="data-footer">
+  <div class="footer-card">
+    <div>
+      <div class="card-title" style="margin-bottom:2px;">数据备份与重置</div>
+      <div class="card-desc">所有账本均保存在本地浏览器中；建议定期导出 JSON 备份，重置初始数据将覆盖当前修改。</div>
+    </div>
+    <div class="footer-actions">
+      <button type="button" class="btn" onclick="exportJson()">导出备份</button>
+      <button type="button" class="btn" onclick="document.getElementById('importFile').click()">导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+      <button type="button" class="btn danger" onclick="resetData()">重置初始数据</button>
+    </div>
+  </div>
+</footer>
 
 <!-- 修改弹窗 -->
 <div class="modal-bg" id="editModal" onclick="if(event.target===this) closeEditModal()">
@@ -1380,7 +1413,6 @@
     const maxGap = Math.max(0, ...sim.monthlySummaries.map(m => m.gap));
     const worstMonth = sim.monthlySummaries.reduce((best, m) => (m.gap > (best?.gap ?? -1) ? m : best), null);
 
-    // 财务诊断建议
     const banner = document.getElementById('adviceBanner');
     if (maxGap > 0 && worstMonth) {
       banner.className = 'advice-box alert';
@@ -1430,7 +1462,6 @@
       updateRoadInspect(series[0]);
     }
 
-    // 非房贷债务清零排期
     const activeDebts = sim.expState.filter(e => !e.isMortgage && e.initDebt > 0);
     document.getElementById('payoffTitle').textContent = `非房贷债务清零排期（${activeDebts.length} 项）`;
     const rows = sim.expState
@@ -1469,7 +1500,6 @@
       }).join('')
       : '<div class="card-desc">当前视图下暂无非房贷债务</div>';
 
-    // 月度收支汇总表（带点击展开明细）
     document.getElementById('monthTableBody').innerHTML = sim.monthlySummaries.map(m => {
       const hasGap = m.endBal < 0;
       const isExpanded = expandedMonthKey === m.monthKey;
@@ -1506,7 +1536,6 @@
       `;
     }).join('');
 
-    // 账本明细列表
     document.getElementById('ledgerList').innerHTML = sim.items.map(item => {
       if (item.kind === 'income') {
         let freqText = `每月${item.day || 0}号`;
