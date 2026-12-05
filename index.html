@@ -1,1 +1,825 @@
-index.html
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>陪你上岸 · 家庭收支与90天现金流</title>
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --primary: #1B4332;
+      --primary-light: #2D6A4F;
+      --primary-soft: #E8F1EC;
+      --accent: #C85A32;
+      --accent-soft: #FBECE7;
+      --warning: #B7791F;
+      --warning-soft: #FEF5E7;
+      --text: #1F2421;
+      --text-secondary: #5C6660;
+      --border: #E2DFD7;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 76px;
+    }
+    .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .title { font-size: 16px; font-weight: 700; color: var(--primary); }
+    .sub { font-size: 11px; color: var(--text-secondary); }
+
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .select-pill, .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .select-pill { font-weight: 600; background: var(--primary-soft); color: var(--primary); border-color: #C5DFD0; }
+
+    .container { max-width: 1080px; margin: 0 auto; padding: 14px 16px; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .label { font-size: 12px; color: var(--text-secondary); }
+    .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .in-color { color: var(--primary); }
+    .out-color { color: var(--accent); }
+
+    .banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-left: 4px solid var(--primary);
+    }
+    .banner.warn {
+      background: var(--accent-soft);
+      color: #8E3516;
+      border-left-color: var(--accent);
+    }
+
+    svg.chart { width: 100%; height: 210px; display: block; }
+
+    .list { display: flex; flex-direction: column; gap: 8px; }
+    .row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #FCFBF9;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .row-meta { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #EFECE4;
+      color: var(--text-secondary);
+      margin-right: 4px;
+    }
+    .tag.in { background: var(--primary-soft); color: var(--primary); }
+    .tag.out { background: var(--accent-soft); color: var(--accent); }
+    .tag.ext { background: var(--warning-soft); color: var(--warning); }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 12px; color: var(--text-secondary); }
+    input, select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .mini-btns { display: flex; flex-direction: column; gap: 4px; min-width: 64px; }
+    .mini-btn {
+      padding: 3px 8px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .mini-btn.ext { background: var(--warning-soft); color: var(--warning); border-color: #EBD3A3; }
+    .mini-btn.del { color: var(--accent); }
+
+    .cash-bar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .cash-item { display: flex; align-items: center; gap: 6px; }
+    .cash-item input { width: 130px; }
+
+    @media (max-width: 768px) {
+      .grid-3, .grid-2, .grid-2-eq, .form-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div>
+      <div class="title">陪你上岸 · 家庭收支与 90 天现金流</div>
+      <div class="sub">按成员隔离算收支：方便评估“合并周转”或“必要时保谁”</div>
+    </div>
+    <div class="header-right">
+      <select id="memberFilter" class="select-pill" onchange="render()">
+        <option value="ALL">家庭合并（本人 + 配偶）</option>
+        <option value="本人">仅看：本人</option>
+        <option value="配偶">仅看：配偶</option>
+      </select>
+      <button class="btn" onclick="resetData()">重置为已录数据</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 各自手头现金（支持按成员分开填，合并视图自动相加） -->
+  <div class="cash-bar card">
+    <div class="cash-item">
+      <span class="label" style="font-weight:600;">本人手头现金（元）：</span>
+      <input type="number" step="0.01" id="cashSelf" class="mono" onchange="updateCash()" />
+    </div>
+    <div class="cash-item">
+      <span class="label" style="font-weight:600;">配偶手头现金（元）：</span>
+      <input type="number" step="0.01" id="cashSpouse" class="mono" onchange="updateCash()" />
+    </div>
+    <span class="sub">（默认 0，切换右上角成员视图时会自动按对应人手头现金推演）</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="flow" onclick="switchTab('flow')">90天收支推演</button>
+    <button class="tab-btn" data-tab="ledger" onclick="switchTab('ledger')">收入与支出明细 / 记一笔</button>
+  </div>
+
+  <!-- 视图1：90天收支推演 -->
+  <section id="tab-flow" class="section active">
+    <div class="grid-3" id="summaryCards"></div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><span id="chartTitle">未来 90 天余额走势</span></div>
+        <div id="flowBanner" class="banner"></div>
+        <svg id="chartSvg" class="chart" viewBox="0 0 700 210" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>未来 30 天收支日程</span></div>
+        <div id="scheduleList" class="list" style="max-height: 270px; overflow-y: auto;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 视图2：收支明细与录入 -->
+  <section id="tab-ledger" class="section">
+    <div class="grid-2-eq">
+      <!-- 左：加收入 / 加支出 -->
+      <div class="card">
+        <div class="card-title"><span>记一笔收入或支出</span></div>
+        <form onsubmit="addRecord(event)" class="form-grid">
+          <div class="form-group">
+            <label>类型</label>
+            <select id="rKind" onchange="toggleRecordForm()">
+              <option value="expense">支出（信用卡/贷款/私人借款/房租等）</option>
+              <option value="income">收入（工资/房租/兼职/回款等）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>归属成员</label>
+            <select id="rMember">
+              <option value="本人">本人</option>
+              <option value="配偶">配偶</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>名称</label>
+            <input type="text" id="rName" placeholder="如：招行信用卡 / 张三借款 / 房租 / 工资" required />
+          </div>
+
+          <!-- 支出方式 -->
+          <div class="form-group full" id="expModeGroup">
+            <label>发生方式</label>
+            <select id="rExpMode" onchange="toggleRecordForm()">
+              <option value="monthly_day">每月固定几号扣款/支出</option>
+              <option value="once_date">单次具体日期（私人借款/到期款，支持展期）</option>
+              <option value="credit_card">信用卡（账单日/还款日/本期/待出/额度）</option>
+            </select>
+          </div>
+
+          <!-- 收入周期 -->
+          <div class="form-group full" id="incFreqGroup" style="display:none;">
+            <label>收款周期</label>
+            <select id="rIncFreq" onchange="toggleRecordForm()">
+              <option value="monthly">月付（每月固定几号）</option>
+              <option value="quarterly">季付（每90天一次）</option>
+              <option value="semiannual">半年付（每180天一次）</option>
+              <option value="once_date">单次具体日期</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="amountGroup">
+            <label id="amountLabel">每次金额（元）</label>
+            <input type="number" step="0.01" id="rAmount" value="0" />
+          </div>
+
+          <div class="form-group" id="dayGroup">
+            <label id="dayLabel">每月几号（1~28，未知填0）</label>
+            <input type="number" id="rDay" min="0" max="28" value="0" />
+          </div>
+
+          <div class="form-group" id="dateGroup" style="display:none;">
+            <label>具体日期（YYYY-MM-DD）</label>
+            <input type="date" id="rDate" />
+          </div>
+
+          <!-- 信用卡附加字段 -->
+          <div class="form-group cc-field" style="display:none;">
+            <label>总额度（元）</label>
+            <input type="number" step="0.01" id="ccTotal" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>可用额度（元）</label>
+            <input type="number" step="0.01" id="ccAvail" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>本期账单应还（元）</label>
+            <input type="number" step="0.01" id="ccBilled" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>待出账单（元）</label>
+            <input type="number" step="0.01" id="ccUnbilled" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>账单日（每月几号，未知填0）</label>
+            <input type="number" id="ccStmtDay" min="0" max="28" value="0" />
+          </div>
+          <div class="form-group cc-field" style="display:none;">
+            <label>最后还款日（每月几号，未知填0）</label>
+            <input type="number" id="ccDueDay" min="0" max="28" value="0" />
+          </div>
+
+          <div class="form-group full">
+            <button type="submit" class="submit-btn">+ 保存到账本</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- 右：现有收支列表 -->
+      <div class="card">
+        <div class="card-title"><span id="ledgerTitle">当前账本列表（可修改 / 展期 / 删除）</span></div>
+        <div id="ledgerList" class="list"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  const INITIAL_DATA = {
+    cashByMember: { '本人': 0, '配偶': 0 },
+    items: [
+      // 本人收入（30000 + 6500 + 7500，未提日期暂按1号）
+      { id: 'i1', member: '本人', kind: 'income', name: '收入1（日期未填暂按1号）', freq: 'monthly', amount: 30000, day: 1 },
+      { id: 'i2', member: '本人', kind: 'income', name: '收入2（日期未填暂按1号）', freq: 'monthly', amount: 6500, day: 1 },
+      { id: 'i3', member: '本人', kind: 'income', name: '收入3（日期未填暂按1号）', freq: 'monthly', amount: 7500, day: 1 },
+
+      // 本人信用卡与贷款
+      { id: 'e_bj', member: '本人', kind: 'expense', mode: 'credit_card', name: '北京银行', stmtDay: 17, dueDay: 6, totalLimit: 27000, availableLimit: 10376.96, billed: 16000, unbilled: 623.04, amount: 16000, note: '1.6还16000，每月17出账单' },
+      { id: 'e_jt', member: '本人', kind: 'expense', mode: 'credit_card', name: '交通银行', stmtDay: 18, dueDay: 12, totalLimit: 50000, availableLimit: 10639.62, billed: 25261.13, unbilled: 14099.25, amount: 25261.13, note: '12.12还25261.13，每月18出账单' },
+      { id: 'e_hxbz', member: '本人', kind: 'expense', mode: 'credit_card', name: '华夏标准卡', stmtDay: 18, dueDay: 5, totalLimit: 30000, availableLimit: 13244.63, billed: 16000, unbilled: 755.37, amount: 16000, note: '1.5还款16000，每月18出账单' },
+      { id: 'e_hxyd', member: '本人', kind: 'expense', mode: 'credit_card', name: '华夏易达金卡', stmtDay: 18, dueDay: 5, totalLimit: 146500, availableLimit: 22342.19, billed: 0, unbilled: 124157.81, amount: 0, note: '1.5还款，每月18日出账单' },
+      { id: 'e_zs', member: '本人', kind: 'expense', mode: 'credit_card', name: '招商银行', stmtDay: 0, dueDay: 13, totalLimit: 15000, availableLimit: 15000, billed: 0, unbilled: 0, amount: 0, note: '12.13还款0' },
+      { id: 'e_xy', member: '本人', kind: 'expense', mode: 'credit_card', name: '兴业银行', stmtDay: 15, dueDay: 3, totalLimit: 104000, availableLimit: 33650.10, billed: 33049.90, unbilled: 37300, amount: 33049.90, note: '1.3还款33049.90，每月15日出账单' },
+      { id: 'e_gs', member: '本人', kind: 'expense', mode: 'credit_card', name: '工商银行', stmtDay: 12, dueDay: 5, totalLimit: 100000, availableLimit: 36690.15, billed: 0, unbilled: 63309.85, amount: 0, note: '1.5还款0，12日出账单' },
+      { id: 'e_zx', member: '本人', kind: 'expense', mode: 'credit_card', name: '中信银行', stmtDay: 8, dueDay: 27, totalLimit: 85000, availableLimit: 21049.69, billed: 22433.16, unbilled: 41517.15, amount: 22433.16, note: '12.27还款22433.16，8日出账单' },
+      { id: 'e_gd', member: '本人', kind: 'expense', mode: 'credit_card', name: '光大4429', stmtDay: 1, dueDay: 20, totalLimit: 68600, availableLimit: 47660, billed: 1221.32, unbilled: 19718.68, amount: 1221.32, note: '12.20还款1221.32，每月1日出账单' },
+      { id: 'e_xc', member: '本人', kind: 'expense', mode: 'monthly_day', name: '携程', day: 20, amount: 28693.31, stepAfter: 2, stepAmount: 12176.98, note: '12月20日还28693.31，两期后每期降为12176.98' },
+      { id: 'e_nyfb', member: '本人', kind: 'expense', mode: 'monthly_day', name: '南银法巴', day: 20, amount: 9339.86, note: '12月20日，每期9339.86' },
+      { id: 'e_fd24', member: '本人', kind: 'expense', mode: 'monthly_day', name: '房贷（24年）', day: 0, amount: 5231.52, note: '5231.52，24年（扣款日未填暂记0）' },
+      { id: 'e_fd20', member: '本人', kind: 'expense', mode: 'monthly_day', name: '房贷（20年）', day: 0, amount: 2473.47, note: '2473.47，20年（扣款日未填暂记0）' },
+
+      // 配偶账户
+      { id: 'p_zx9187', member: '配偶', kind: 'expense', mode: 'credit_card', name: '中信9187', stmtDay: 17, dueDay: 6, totalLimit: 23562.04, availableLimit: 0, billed: 0, unbilled: 0, amount: 0, note: '1月6日还0，额度23562.04，17日出' },
+      { id: 'p_zx1886', member: '配偶', kind: 'expense', mode: 'credit_card', name: '中信1886', stmtDay: 0, dueDay: 6, totalLimit: 0, availableLimit: 22768.92, billed: 26438.80, unbilled: 0, amount: 26438.80, note: '1月6日还26438.80，可用22768.92' },
+      { id: 'p_hxbz', member: '配偶', kind: 'expense', mode: 'credit_card', name: '华夏标准', stmtDay: 4, dueDay: 23, totalLimit: 61300, availableLimit: 18390, billed: 4177.56, unbilled: 38732.44, amount: 4177.56, note: '12月23日还4177.56，每月4日出账单' },
+      { id: 'p_ydj', member: '配偶', kind: 'expense', mode: 'credit_card', name: '易达金', stmtDay: 0, dueDay: 23, totalLimit: 0, availableLimit: 9.2, billed: 4216.44, unbilled: 0, amount: 4216.44, note: '12月23日还4216.44，可用9.2' },
+      { id: 'p_mt', member: '配偶', kind: 'expense', mode: 'monthly_day', name: '美团', day: 6, amount: 4080.52, note: '12月6日还4080.52' },
+      { id: 'p_yzd', member: '配偶', kind: 'expense', mode: 'monthly_day', name: '易招贷', day: 0, amount: 0, note: '未提供数据，归零' }
+    ]
+  };
+
+  let db = JSON.parse(localStorage.getItem('peinishangan_member_v2')) || JSON.parse(JSON.stringify(INITIAL_DATA));
+
+  function save() {
+    localStorage.setItem('peinishangan_member_v2', JSON.stringify(db));
+  }
+
+  function resetData() {
+    db = JSON.parse(JSON.stringify(INITIAL_DATA));
+    save();
+    syncCashInputs();
+    render();
+  }
+
+  function syncCashInputs() {
+    document.getElementById('cashSelf').value = db.cashByMember['本人'] || 0;
+    document.getElementById('cashSpouse').value = db.cashByMember['配偶'] || 0;
+  }
+
+  function updateCash() {
+    db.cashByMember['本人'] = Number(document.getElementById('cashSelf').value) || 0;
+    db.cashByMember['配偶'] = Number(document.getElementById('cashSpouse').value) || 0;
+    save();
+    render();
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  }
+
+  function toggleRecordForm() {
+    const kind = document.getElementById('rKind').value;
+    const isInc = kind === 'income';
+    document.getElementById('expModeGroup').style.display = isInc ? 'none' : 'flex';
+    document.getElementById('incFreqGroup').style.display = isInc ? 'flex' : 'none';
+
+    const expMode = document.getElementById('rExpMode').value;
+    const incFreq = document.getElementById('rIncFreq').value;
+
+    const isCC = !isInc && expMode === 'credit_card';
+    const isOnce = (isInc && incFreq === 'once_date') || (!isInc && expMode === 'once_date');
+    const isIntervalDays = isInc && (incFreq === 'quarterly' || incFreq === 'semiannual');
+
+    document.querySelectorAll('.cc-field').forEach(el => el.style.display = isCC ? 'flex' : 'none');
+    document.getElementById('amountGroup').style.display = isCC ? 'none' : 'flex';
+    document.getElementById('dateGroup').style.display = isOnce ? 'flex' : 'none';
+    document.getElementById('dayGroup').style.display = (isCC || isOnce) ? 'none' : 'flex';
+
+    document.getElementById('dayLabel').textContent = isIntervalDays
+      ? '距离下次到账还有多少天'
+      : '每月几号（1~28，未知填0）';
+  }
+
+  function fmtDate(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getFilteredItems() {
+    const member = document.getElementById('memberFilter').value;
+    return db.items.filter(i => member === 'ALL' || i.member === member);
+  }
+
+  function getStartCash() {
+    const member = document.getElementById('memberFilter').value;
+    if (member === 'ALL') {
+      return (db.cashByMember['本人'] || 0) + (db.cashByMember['配偶'] || 0);
+    }
+    return db.cashByMember[member] || 0;
+  }
+
+  function simulate90() {
+    const startCash = getStartCash();
+    let bal = startCash;
+    const items = getFilteredItems();
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const path = [];
+    const schedule = [];
+    let deficitDays = 0;
+    let firstDeficit = null;
+
+    const expState = items.filter(i => i.kind === 'expense').map(i => ({
+      ...i,
+      count: 0,
+      curBilled: i.mode === 'credit_card' ? (i.billed || 0) : (i.amount || 0)
+    }));
+
+    for (let offset = 0; offset < 90; offset++) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + offset);
+      const dom = d.getDate();
+      const ymd = fmtDate(d);
+      const label = `${d.getMonth() + 1}月${dom}日`;
+
+      // 收入
+      items.filter(i => i.kind === 'income').forEach(inc => {
+        let hit = false;
+        if (inc.freq === 'monthly') hit = (dom === inc.day);
+        else if (inc.freq === 'quarterly') hit = (offset === inc.day || offset === inc.day + 90);
+        else if (inc.freq === 'semiannual') hit = (offset === inc.day || offset === inc.day + 180);
+        else if (inc.freq === 'once_date') hit = (inc.date === ymd);
+
+        if (hit && inc.amount > 0) {
+          bal = +(bal + inc.amount).toFixed(2);
+          if (offset <= 30) schedule.push({ label, member: inc.member, name: inc.name, amt: +inc.amount, kind: 'in' });
+        }
+      });
+
+      // 支出
+      expState.forEach(exp => {
+        let outAmt = 0;
+        let hit = false;
+
+        if (exp.mode === 'once_date') {
+          if (exp.date && exp.date === ymd && exp.count === 0) {
+            hit = true;
+            outAmt = exp.amount || 0;
+            exp.count++;
+          }
+        } else if (exp.mode === 'credit_card') {
+          if (exp.dueDay > 0 && dom === exp.dueDay) {
+            hit = true;
+            outAmt = exp.curBilled || 0;
+            exp.curBilled = 0;
+          }
+        } else {
+          if (exp.day > 0 && dom === exp.day) {
+            hit = true;
+            if (exp.stepAfter && exp.count >= exp.stepAfter && exp.stepAmount !== undefined) {
+              outAmt = exp.stepAmount;
+            } else {
+              outAmt = exp.amount || 0;
+            }
+            exp.count++;
+          }
+        }
+
+        if (hit && outAmt > 0) {
+          bal = +(bal - outAmt).toFixed(2);
+          if (offset <= 30) schedule.push({ label, member: exp.member, name: exp.name, amt: -outAmt, kind: 'out' });
+        }
+      });
+
+      if (bal < 0) {
+        deficitDays++;
+        if (!firstDeficit) firstDeficit = { label, gap: Math.abs(bal) };
+      }
+      path.push({ offset, label, bal, deficit: bal < 0 });
+    }
+
+    return { startCash, path, schedule, deficitDays, firstDeficit, items };
+  }
+
+  function render() {
+    const member = document.getElementById('memberFilter').value;
+    const viewLabel = member === 'ALL' ? '家庭合并' : member;
+    const sim = simulate90();
+
+    const totalInc = sim.items.filter(i => i.kind === 'income').reduce((s, i) => s + (i.amount || 0), 0);
+    const totalOut = sim.items.filter(i => i.kind === 'expense').reduce((s, i) => {
+      if (i.mode === 'credit_card') return s + (i.billed || 0);
+      if (i.mode === 'once_date') return s;
+      return s + (i.amount || 0);
+    }, 0);
+    const minBal = Math.min(...sim.path.map(p => p.bal));
+
+    document.getElementById('chartTitle').textContent = `未来 90 天余额走势（${viewLabel}）`;
+    document.getElementById('ledgerTitle').textContent = `账本列表（${viewLabel}）`;
+
+    document.getElementById('summaryCards').innerHTML = `
+      <div class="card">
+        <div class="label">${viewLabel}·已录收入（月度基准）</div>
+        <div class="val mono in-color">+¥${totalInc.toLocaleString()}</div>
+      </div>
+      <div class="card">
+        <div class="label">${viewLabel}·当期支出（月度基准）</div>
+        <div class="val mono out-color">-¥${totalOut.toLocaleString()}</div>
+      </div>
+      <div class="card">
+        <div class="label">${viewLabel}·90天最低余额 / 缺口</div>
+        <div class="val mono ${minBal < 0 ? 'out-color' : 'in-color'}">¥${minBal.toLocaleString()} <span style="font-size:13px;">(${sim.deficitDays}天缺口)</span></div>
+      </div>
+    `;
+
+    const banner = document.getElementById('flowBanner');
+    if (sim.firstDeficit) {
+      banner.className = 'banner warn';
+      banner.innerHTML = `【${viewLabel}】预计 <strong>${sim.firstDeficit.label}</strong> 出现资金缺口 <strong>¥${sim.firstDeficit.gap.toLocaleString()}</strong>（当前手头现金 ¥${sim.startCash.toLocaleString()}）。`;
+    } else {
+      banner.className = 'banner';
+      banner.innerHTML = `【${viewLabel}】未来 90 天余额未出现负数，最低点为 <strong>¥${minBal.toLocaleString()}</strong>。`;
+    }
+
+    renderChart(sim.path);
+
+    document.getElementById('scheduleList').innerHTML = sim.schedule.length
+      ? sim.schedule.map(s => `
+        <div class="row">
+          <div>
+            <span class="tag ${s.kind}">${s.label}</span>
+            <span class="tag">${s.member}</span>
+            <strong style="font-size:13px;">${s.name}</strong>
+          </div>
+          <div class="mono ${s.amt > 0 ? 'in-color' : 'out-color'}" style="font-weight:700;">
+            ${s.amt > 0 ? '+' : ''}${s.amt.toLocaleString()}
+          </div>
+        </div>
+      `).join('')
+      : '<div class="sub">未来 30 天暂无已设定日期的收支</div>';
+
+    document.getElementById('ledgerList').innerHTML = sim.items.map(item => {
+      if (item.kind === 'income') {
+        const freqText = item.freq === 'once_date' ? `日期 ${item.date || '未填'}` : (item.freq === 'monthly' ? `每月${item.day}号` : `${item.day}天后`);
+        return `
+          <div class="row">
+            <div>
+              <div><span class="tag in">收入</span><span class="tag">${item.member}</span><strong>${item.name}</strong></div>
+              <div class="row-meta">${freqText} · <span class="mono in-color">+¥${(item.amount || 0).toLocaleString()}</span></div>
+            </div>
+            <div class="mini-btns">
+              <button class="mini-btn" onclick="editItem('${item.id}')">修改</button>
+              <button class="mini-btn del" onclick="delItem('${item.id}')">删除</button>
+            </div>
+          </div>
+        `;
+      }
+
+      if (item.mode === 'credit_card') {
+        return `
+          <div class="row">
+            <div>
+              <div><span class="tag out">信用卡</span><span class="tag">${item.member}</span><strong>${item.name}</strong></div>
+              <div class="row-meta">
+                账单日：${item.stmtDay || 0}号 · 还款日：${item.dueDay || 0}号<br/>
+                总额度 <span class="mono">${item.totalLimit || 0}</span> · 可用 <span class="mono">${item.availableLimit || 0}</span> · 本期 <span class="mono out-color">${item.billed || 0}</span> · 待出 <span class="mono">${item.unbilled || 0}</span>
+              </div>
+              ${item.note ? `<div class="row-meta">${item.note}</div>` : ''}
+            </div>
+            <div class="mini-btns">
+              <button class="mini-btn" onclick="editItem('${item.id}')">修改</button>
+              <button class="mini-btn del" onclick="delItem('${item.id}')">删除</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const isOnce = item.mode === 'once_date';
+      const timeText = isOnce ? `约定日期：${item.date || '未填'}` : `每月${item.day || 0}号`;
+      const extraStep = item.stepAfter ? `（${item.stepAfter}期后降为 ${item.stepAmount}）` : '';
+      return `
+        <div class="row">
+          <div>
+            <div>
+              <span class="tag out">${isOnce ? '单次/借款' : '支出'}</span>
+              <span class="tag">${item.member}</span>
+              <strong>${item.name}</strong>
+              ${item.extCount ? `<span class="tag ext">已展期${item.extCount}次</span>` : ''}
+            </div>
+            <div class="row-meta">${timeText} · 金额 <span class="mono out-color">¥${(item.amount || 0).toLocaleString()}</span>${extraStep}</div>
+            ${item.note ? `<div class="row-meta">${item.note}</div>` : ''}
+          </div>
+          <div class="mini-btns">
+            ${isOnce ? `<button class="mini-btn ext" onclick="extendItem('${item.id}')">展期</button>` : ''}
+            <button class="mini-btn" onclick="editItem('${item.id}')">修改</button>
+            <button class="mini-btn del" onclick="delItem('${item.id}')">删除</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderChart(path) {
+    const svg = document.getElementById('chartSvg');
+    const W = 700, H = 210, P = 28;
+    const vals = path.map(p => p.bal);
+    const maxV = Math.max(...vals, 10000);
+    const minV = Math.min(...vals, -5000);
+    const span = (maxV - minV) || 1;
+
+    const x = i => P + (i / (path.length - 1)) * (W - P * 2);
+    const y = v => H - P - ((v - minV) / span) * (H - P * 2);
+
+    const pts = path.map((p, i) => `${x(i).toFixed(1)},${y(p.bal).toFixed(1)}`).join(' ');
+    const zY = y(0).toFixed(1);
+    const dots = path.filter((p, i) => p.deficit && i % 2 === 0)
+      .map(p => `<circle cx="${x(p.offset).toFixed(1)}" cy="${y(p.bal).toFixed(1)}" r="3.5" fill="#C85A32" />`).join('');
+
+    svg.innerHTML = `
+      <line x1="${P}" y1="${zY}" x2="${W - P}" y2="${zY}" stroke="#CBD5E1" stroke-width="1" />
+      <text x="2" y="${zY}" font-size="10" fill="#64748B">0</text>
+      <polyline fill="none" stroke="#1B4332" stroke-width="2.2" points="${pts}" />
+      ${dots}
+      <text x="${P}" y="${H - 6}" font-size="10" fill="#64748B">今天</text>
+      <text x="${x(45)}" y="${H - 6}" font-size="10" fill="#64748B">45天</text>
+      <text x="${W - P - 28}" y="${H - 6}" font-size="10" fill="#64748B">90天</text>
+    `;
+  }
+
+  function addRecord(e) {
+    e.preventDefault();
+    const kind = document.getElementById('rKind').value;
+    const member = document.getElementById('rMember').value;
+    const name = document.getElementById('rName').value.trim();
+    if (!name) return;
+
+    if (kind === 'income') {
+      const freq = document.getElementById('rIncFreq').value;
+      db.items.push({
+        id: 'i_' + Date.now(),
+        member,
+        kind: 'income',
+        name,
+        freq,
+        amount: Number(document.getElementById('rAmount').value) || 0,
+        day: Number(document.getElementById('rDay').value) || 0,
+        date: document.getElementById('rDate').value || ''
+      });
+    } else {
+      const mode = document.getElementById('rExpMode').value;
+      if (mode === 'credit_card') {
+        const billed = Number(document.getElementById('ccBilled').value) || 0;
+        db.items.push({
+          id: 'e_' + Date.now(),
+          member,
+          kind: 'expense',
+          mode: 'credit_card',
+          name,
+          totalLimit: Number(document.getElementById('ccTotal').value) || 0,
+          availableLimit: Number(document.getElementById('ccAvail').value) || 0,
+          billed,
+          unbilled: Number(document.getElementById('ccUnbilled').value) || 0,
+          stmtDay: Number(document.getElementById('ccStmtDay').value) || 0,
+          dueDay: Number(document.getElementById('ccDueDay').value) || 0,
+          amount: billed
+        });
+      } else {
+        db.items.push({
+          id: 'e_' + Date.now(),
+          member,
+          kind: 'expense',
+          mode,
+          name,
+          amount: Number(document.getElementById('rAmount').value) || 0,
+          day: Number(document.getElementById('rDay').value) || 0,
+          date: document.getElementById('rDate').value || ''
+        });
+      }
+    }
+
+    save();
+    e.target.reset();
+    toggleRecordForm();
+    render();
+  }
+
+  function editItem(id) {
+    const it = db.items.find(x => x.id === id);
+    if (!it) return;
+    if (it.mode === 'credit_card') {
+      const billed = prompt(`【${it.member}·${it.name}】本期账单（当前 ${it.billed}）：`, it.billed);
+      if (billed === null) return;
+      const avail = prompt(`【${it.member}·${it.name}】可用额度（当前 ${it.availableLimit}）：`, it.availableLimit);
+      if (avail === null) return;
+      const due = prompt(`【${it.member}·${it.name}】每月还款日 1~28（当前 ${it.dueDay}）：`, it.dueDay);
+      if (due === null) return;
+      it.billed = Number(billed) || 0;
+      it.amount = it.billed;
+      it.availableLimit = Number(avail) || 0;
+      it.dueDay = Number(due) || 0;
+    } else {
+      const amt = prompt(`【${it.member}·${it.name}】金额（当前 ${it.amount}）：`, it.amount);
+      if (amt === null) return;
+      it.amount = Number(amt) || 0;
+      if (it.mode === 'once_date' || it.freq === 'once_date') {
+        const dt = prompt(`【${it.member}·${it.name}】日期 YYYY-MM-DD（当前 ${it.date || ''}）：`, it.date || '');
+        if (dt === null) return;
+        it.date = dt.trim();
+      } else {
+        const dy = prompt(`【${it.member}·${it.name}】每月几号 / 天数（当前 ${it.day || 0}）：`, it.day || 0);
+        if (dy === null) return;
+        it.day = Number(dy) || 0;
+      }
+    }
+    save();
+    render();
+  }
+
+  function extendItem(id) {
+    const it = db.items.find(x => x.id === id);
+    if (!it) return;
+    const base = it.date ? new Date(it.date + 'T00:00:00') : new Date();
+    const val = prompt(`【${it.member}·${it.name}】当前日期 ${it.date || '未设'}。输入顺延天数（如 30）或新日期（YYYY-MM-DD）：`, '30');
+    if (!val) return;
+    const t = val.trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(t)) {
+      it.date = t;
+    } else {
+      const days = parseInt(t, 10);
+      if (!isNaN(days) && days > 0) {
+        base.setDate(base.getDate() + days);
+        it.date = fmtDate(base);
+      }
+    }
+    it.extCount = (it.extCount || 0) + 1;
+    save();
+    render();
+  }
+
+  function delItem(id) {
+    db.items = db.items.filter(x => x.id !== id);
+    save();
+    render();
+  }
+
+  syncCashInputs();
+  toggleRecordForm();
+  render();
+</script>
+</body>
+</html>
