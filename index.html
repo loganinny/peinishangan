@@ -75,7 +75,6 @@
   .cash-total{font-size:14px;font-weight:800;color:var(--primary)}
   .cash-tip{font-size:11.5px;color:var(--text-secondary);max-width:520px;margin-top:8px}
 
-  /* 已还款记录 */
   .paid-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;
     background:var(--primary-soft);border:1px solid #BDD8CA;border-radius:8px;padding:8px 12px;
     font-size:12.5px;color:var(--primary);margin-bottom:10px;font-weight:600;flex-wrap:wrap}
@@ -557,7 +556,7 @@
             <li>信用卡只模拟“还款日还账单”，<b>不含每月新增刷卡消费</b>（结论偏乐观）；</li>
             <li><b>信用卡分期已包含在已用额度里，不单独重复扣款</b>，只按分期月供逐期冲减该卡债务；</li>
             <li>未被本期账单和分期覆盖的信用卡差额，自动并入“待出账单”还清，不会挂在账上永不减少；</li>
-            <li>房贷月供计入支出，<b>但永远不计入“非房贷债务清零”目标</b>；</li>
+            <li>房贷月供计入支出，<b>但永远不计入“非房贷债务清零”目标</b>，也不计入“清零后省下的月供”；</li>
             <li>等额本息按你填的月供；等额本金、先息后本按本金和年利率推算；</li>
             <li><b>可协商债务</b>（朋友借款等）照常计入现金流出，但出现缺口时单独标为“可协商”，不当作硬性违约压力；</li>
             <li><b>点“确认已还”</b>：这笔钱从期初现金扣掉，未来不再重复扣，债务照常减少；</li>
@@ -876,12 +875,13 @@
     </div>
     <dl>
       <div class="glossary-item"><dt>确认已还</dt><dd>表示这笔钱已经从手头现金里付出去了。点击后系统会从期初现金扣除该笔金额，并把这次还款从未来推演中移除（债务照常减少）。可在账本页“已还款记录”里撤销。</dd></div>
-      <div class="glossary-item"><dt>硬缺口</dt><dd>现金为负，且把可协商债务全部延后后仍然为负。这部分是真正必须筹措的钱。</dd></div>
+      <div class="glossary-item"><dt>硬缺口 / 累计缺口</dt><dd>不是“某一个月要还这么多”，而是从今天起累计需要筹措的金额。数字峰值通常出现在最紧的那一个月。</dd></div>
       <div class="glossary-item"><dt>可协商缺口</dt><dd>现金为负，但主要是柔性债务（朋友借款等）造成的。可以通过协商展期缓解，不算硬性违约压力。</dd></div>
       <div class="glossary-item"><dt>刚性债务</dt><dd>信用卡、消费贷、分期等必须按时还的债务，是“上岸”的核心目标。</dd></div>
       <div class="glossary-item"><dt>柔性债务</dt><dd>欠朋友、亲戚等可协商的钱。照常计入现金流出，但出现缺口时单独标记。</dd></div>
       <div class="glossary-item"><dt>到期提醒</dt><dd>个人借贷提前 30 天标黄、7 天标红；信用卡提前 7 天标黄、3 天标红；任意债务还款前一天弹窗提醒。</dd></div>
       <div class="glossary-item"><dt>熨平峰谷</dt><dd>对有缺口的月份，通过协商展期、信用卡分期/临时额度、调整扣款日等方式，把峰值压力挪到平缓月份。</dd></div>
+      <div class="glossary-item"><dt>分期月供</dt><dd>指仍在进行中的分期/贷款每期应还额，会随分期到期而减少，是“清零后真正省下来”的部分。</dd></div>
       <div class="glossary-item"><dt>信用卡负债口径</dt><dd>填了可用额度：总额度 − 可用额度；没填：本期应还 + 待出账单。信用卡分期已含在已用额度内，不重复计算；未覆盖的差额会并入“待出账单”一起还清。</dd></div>
       <div class="glossary-item"><dt>期初现金</dt><dd>今天手里能动用的钱，是还款推演的起点，不是一笔流水账。</dd></div>
     </dl>
@@ -1581,15 +1581,23 @@ function simulateAllTime() {
   initDebtFlexible = +initDebtFlexible.toFixed(2);
   const initialNonMortgageDebt = +(initDebtRigid + initDebtFlexible).toFixed(2);
 
-  let fixedRigid = 0, fixedFlexible = 0;
+  // ★ 关键修改：月供拆成三块
+  // fixedRigid   = 分期/贷款（非房贷、非信用卡账单、非可协商）的月供
+  // fixedFlexible= 可协商债务的月供
+  // fixedMortgage= 房贷月供
+  // 信用卡当期账单是一次性，不进入"每月月供"
+  let fixedRigid = 0, fixedFlexible = 0, fixedMortgage = 0;
   activeUnits.forEach(u => {
     const m = estimateUnitMonthly(u);
+    if (u.isMortgage) { fixedMortgage += m; return; }
+    if (u.kind === 'cc_bill') return;
     if (u.flexible) fixedFlexible += m;
     else fixedRigid += m;
   });
   fixedRigid = +fixedRigid.toFixed(2);
   fixedFlexible = +fixedFlexible.toFixed(2);
-  const monthlyFixedOut = +(fixedRigid + fixedFlexible).toFixed(2);
+  fixedMortgage = +fixedMortgage.toFixed(2);
+  const monthlyFixedOut = +(fixedRigid + fixedFlexible + fixedMortgage).toFixed(2);
 
   const hasUnscheduledDebt = activeUnits.some(u => {
     if (u.isMortgage || u.kind === 'cc_inst' || n(u.initDebt) <= 0) return false;
@@ -1800,7 +1808,9 @@ function simulateAllTime() {
   return {
     startCash, rawStartCash, paidTotal,
     initialNonMortgageDebt, initDebtRigid, initDebtFlexible,
-    hasUnscheduledDebt, monthlyFixedOut, fixedRigid, fixedFlexible,
+    hasUnscheduledDebt,
+    monthlyFixedOut,
+    fixedRigid, fixedFlexible, fixedMortgage,
     minBalAll, minBalDate, firstDeficit,
     payoffInfo, cashFlowInfo,
     daily90, monthlySeries, monthlySummaries,
@@ -1934,9 +1944,9 @@ function render() {
       <div class="kpi-sub">${esc(debtClearSub)}</div>
     </div>
     <div class="kpi-card ${maxHardGap > 0 ? 'is-alert' : (maxSoftGap > 0 ? 'is-warn' : '')}">
-      <div class="kpi-label">最大硬缺口</div>
+      <div class="kpi-label">累计缺口峰值</div>
       <div class="kpi-val mono ${maxHardGap > 0 ? 'neg' : (maxSoftGap > 0 ? 'soft-c' : 'pos')}">¥${money0(maxHardGap)}</div>
-      <div class="kpi-sub">${maxHardGap > 0 && worstMonth ? `${esc(worstMonth.label)} 最紧张，之后转好` : (maxSoftGap > 0 ? `另有可协商缺口 ¥${money0(maxSoftGap)}` : '全程无硬缺口')}</div>
+      <div class="kpi-sub">${maxHardGap > 0 && worstMonth ? `到 ${esc(worstMonth.label)} 累计透支峰值` : (maxSoftGap > 0 ? `另有可协商缺口 ¥${money0(maxSoftGap)}` : '全程无硬缺口')}</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">当前非房贷债务</div>
@@ -1944,9 +1954,9 @@ function render() {
       <div class="kpi-sub">刚性 ¥${money0(sim.initDebtRigid)} · 可协商 ¥${money0(sim.initDebtFlexible)}</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-label">月结余（收入 − 刚性月供）</div>
+      <div class="kpi-label">月结余（收入 − 分期月供 − 房贷）</div>
       <div class="kpi-val mono ${monthlySurplus >= 0 ? 'pos' : 'neg'}">${monthlySurplus >= 0 ? '+' : '−'}¥${money0(Math.abs(monthlySurplus))}</div>
-      <div class="kpi-sub">刚性月供 ¥${money0(sim.fixedRigid)} · 收入 ¥${money0(avgIncome)}</div>
+      <div class="kpi-sub">分期 ¥${money0(sim.fixedRigid)} + 房贷 ¥${money0(sim.fixedMortgage)} · 收入 ¥${money0(avgIncome)}</div>
     </div>
   `;
 
@@ -2161,10 +2171,8 @@ function render() {
     `;
   }).join('');
 
-  // 已还款记录
   renderPaidRecords();
 
-  // 账本
   const incomeItems = sim.items.filter(i => i.kind === 'income');
   const expenseItems = sim.items.filter(i => i.kind === 'expense');
   const urgencyMap = {};
@@ -2255,8 +2263,9 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
         <div class="snap-val mono pos">¥${money0(avgIncome)}</div>
       </div>
       <div class="snap-item">
-        <div class="snap-label">刚性月供</div>
-        <div class="snap-val mono">¥${money0(sim.fixedRigid)}</div>
+        <div class="snap-label">分期月供 + 房贷</div>
+        <div class="snap-val mono">¥${money0(sim.fixedRigid + sim.fixedMortgage)}</div>
+        <div class="snap-sub">分期 ¥${money0(sim.fixedRigid)} · 房贷 ¥${money0(sim.fixedMortgage)}</div>
       </div>
       <div class="snap-item">
         <div class="snap-label">月结余</div>
@@ -2276,7 +2285,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
 
   const items = [];
   if (maxHardGap > 0 && worstMonth) {
-    items.push(`<li><span class="ico">🔴</span><span>最紧张的是 <b>${esc(worstMonth.label)}</b>，硬缺口 <b class="neg">¥${money0(maxHardGap)}</b>，提前备好这笔钱就能过。</span></li>`);
+    items.push(`<li><span class="ico">🔴</span><span>到 <b>${esc(worstMonth.label)}</b>，累计现金缺口达到峰值 <b class="neg">¥${money0(maxHardGap)}</b>。这不是“一个月要还这么多”，而是从今天起累计需要筹措的总额。</span></li>`);
     if (safeFrom) {
       items.push(`<li><span class="ico">🌤️</span><span>撑过 <b>${esc(safeFrom.label)}</b> 之后，连续多个月都不会再有硬缺口，<b>最难的部分就在眼前</b>。</span></li>`);
     }
@@ -2287,7 +2296,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
   }
 
   if (sim.initialNonMortgageDebt > 0 && sim.payoffInfo) {
-    items.push(`<li><span class="ico">🎯</span><span>刚性非房贷债务预计 <b>${esc(sim.payoffInfo.label)}</b> 清零（约 ${(sim.payoffInfo.offset / 30).toFixed(1)} 个月后），之后每月多出 <b class="pos">¥${money0(sim.fixedRigid)}</b> 可支配现金。</span></li>`);
+    items.push(`<li><span class="ico">🎯</span><span>刚性非房贷债务预计 <b>${esc(sim.payoffInfo.label)}</b> 清零（约 ${(sim.payoffInfo.offset / 30).toFixed(1)} 个月后）。清零后，每月分期月供 <b class="pos">¥${money0(sim.fixedRigid)}</b> 不再需要支付${sim.fixedMortgage > 0 ? `（房贷 <b>¥${money0(sim.fixedMortgage)}</b> 仍需持续）` : ''}。</span></li>`);
   } else if (sim.initialNonMortgageDebt === 0) {
     items.push(`<li><span class="ico">✅</span><span>当前没有非房贷债务，已经上岸。</span></li>`);
   }
@@ -2322,7 +2331,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
           <div class="smooth-month">
             <div class="smooth-month-head">
               <b>${esc(a.month)}</b>
-              <span class="neg mono">缺口 ¥${money0(a.gap)}</span>
+              <span class="neg mono">硬缺口 ¥${money0(a.gap)}</span>
             </div>
             <ul>
               ${a.tips.map(t => `<li>${t}</li>`).join('')}
@@ -2340,10 +2349,10 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
   if (maxHardGap > 0 && worstMonth) {
     const target = sim.monthlySummaries.find(m => m.monthKey === worstMonth.monthKey);
     const biggest = target ? [...target.events].filter(e => e.amt < 0 && !e.flexible && !e.paid).sort((a, b) => a.amt - b.amt).slice(0, 2) : [];
-    action = `下一步：① 在 ${esc(worstMonth.label)} 前筹到 <b>¥${money0(maxHardGap)}</b>；` +
+    action = `下一步：① 在 ${esc(worstMonth.label)} 前累计筹到 <b>¥${money0(maxHardGap)}</b>（是累计，不是单月）；` +
       (biggest.length ? `② 这个月最大的两笔刚性扣款是 ${biggest.map(e => `${esc(e.name)} ¥${money0(Math.abs(e.amt))}`).join('、')}，可优先协商或延后。` : '');
   } else if (sim.payoffInfo) {
-    action = `下一步：保持当前节奏，每月把结余存成安全垫，目标至少覆盖 <b>1 个月固定支出 ¥${money0(sim.monthlyFixedOut)}</b>。`;
+    action = `下一步：保持当前节奏，每月把结余存成安全垫，目标至少覆盖 <b>1 个月固定支出 ¥${money0(sim.monthlyFixedOut)}</b>（含房贷）。`;
   }
 
   el.innerHTML = `
