@@ -202,6 +202,7 @@
   .sub-inst-wrap{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
   .sub-inst-tag{font-size:11px;background:#FFF;border:1px solid var(--border);border-radius:8px;
     padding:3px 8px;color:var(--text)}
+  .sub-inst-tag.is-paid{background:#F3FAF5;border-color:#B8DCC5;color:#1F6E43;text-decoration:line-through}
 
   .item-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex:0 0 auto}
   .act-btn-paid{background:var(--primary);color:#FFF;border:none;border-radius:8px;
@@ -509,7 +510,7 @@
         <div class="card-head">
           <div>
             <div class="card-title" id="payoffTitle">债务清零排期</div>
-            <div class="card-desc">临期可点“确认已还”，金额为当期应还，不是总债务</div>
+            <div class="card-desc">本期账单含分期时不再重复扣款；分期只做展示压力</div>
           </div>
         </div>
         <div id="payoffList" class="stack"></div>
@@ -553,13 +554,13 @@
         <div class="adv-body">
           <ul>
             <li>收入按你填写的固定日期到账，<b>不含奖金、提成、失业等波动</b>；</li>
-            <li>信用卡只模拟“还款日还账单”，<b>不含每月新增刷卡消费</b>（结论偏乐观）；</li>
-            <li><b>信用卡分期已包含在已用额度里，不单独重复扣款</b>，只按分期月供逐期冲减该卡债务；</li>
-            <li>未被本期账单和分期覆盖的信用卡差额，自动并入“待出账单”还清，不会挂在账上永不减少；</li>
-            <li>房贷月供计入支出，<b>但永远不计入“非房贷债务清零”目标</b>，也不计入“清零后省下的月供”；</li>
-            <li>等额本息按你填的月供；等额本金、先息后本按本金和年利率推算；</li>
-            <li><b>可协商债务</b>（朋友借款等）照常计入现金流出，但出现缺口时单独标为“可协商”，不当作硬性违约压力；</li>
-            <li><b>点“确认已还”</b>：这笔钱从期初现金扣掉，未来不再重复扣，债务照常减少；</li>
+            <li><b>信用卡本期账单（billed）已包含本期各笔分期</b>，模拟时只扣一次，不再把「账单 + 分期月供」重复加总；</li>
+            <li>账单已覆盖分期时，分期明细只用于展示「压力什么时候降」，不独立扣款；</li>
+            <li>账单未覆盖分期时（如 billed 填 0），分期按各笔扣款日单独扣，且从该卡剩余债务中递减；</li>
+            <li>「待出账单」若接近「总额度−可用额度」，判定为总债务误填，自动忽略；</li>
+            <li>房贷月供计入支出，<b>但永远不计入「非房贷债务清零」目标</b>，也不计入「清零后省下的月供」；</li>
+            <li><b>可协商债务</b>（朋友借款等）照常计入现金流出，但出现缺口时单独标为「可协商」；</li>
+            <li><b>点「确认已还」</b>：这笔钱从期初现金扣掉，未来不再重复扣，债务照常减少；</li>
             <li>不计罚息、违约金、提前还款。</li>
           </ul>
         </div>
@@ -643,7 +644,7 @@
           <div class="f-group full" data-mode="installment">
             <label for="ePrincipal">剩余本金（元，可选）</label>
             <input type="number" step="0.01" id="ePrincipal" value="0" inputmode="decimal" />
-            <div class="field-hint">不填则按“每期金额 × 剩余期数”估算；先息后本、等额本金建议填写。</div>
+            <div class="field-hint">不填则按「每期金额 × 剩余期数」估算；先息后本、等额本金建议填写。</div>
           </div>
 
           <div class="f-group" data-mode="credit_card" style="display:none;">
@@ -657,10 +658,12 @@
           <div class="f-group" data-mode="credit_card" style="display:none;">
             <label for="eCcBilled">本期账单应还（元）</label>
             <input type="number" step="0.01" id="eCcBilled" value="0" inputmode="decimal" />
+            <div class="field-hint">填银行 App 显示的本期账单（已含本期分期）。</div>
           </div>
           <div class="f-group" data-mode="credit_card" style="display:none;">
             <label for="eCcUnbilled">待出账单（元）</label>
             <input type="number" step="0.01" id="eCcUnbilled" value="0" inputmode="decimal" />
+            <div class="field-hint">下期才出账单的消费。若与「总额度−可用」接近，视为总债务误填，自动忽略。</div>
           </div>
           <div class="f-group" data-mode="credit_card" style="display:none;">
             <label for="eCcStmt">账单日（1~31，未知填 0）</label>
@@ -691,7 +694,7 @@
               <div style="margin-top:12px;">
                 <div class="inst-panel">
                   <div class="inst-top">
-                    <div class="card-desc">每笔按“金额 × 剩余期数”独立计算，到期自动减少</div>
+                    <div class="card-desc">每笔按「金额 × 剩余期数」独立计算；本期账单已含的期数不会重复扣款</div>
                     <button type="button" class="btn-soft-add" data-act="add-exp-inst">+ 添加一笔</button>
                   </div>
                   <div id="expInstSummary" class="inst-summary" style="display:none;"></div>
@@ -786,7 +789,7 @@
               </div>
               <div class="cash-total">合计 <span class="mono" id="cashSum">¥0</span></div>
             </div>
-            <div class="cash-tip">只填“现在能动用的钱”，它不是一笔流水，而是还款推演的起点。点“确认已还”会从这里扣减。</div>
+            <div class="cash-tip">只填「现在能动用的钱」，它不是一笔流水，而是还款推演的起点。点「确认已还」会从这里扣减。</div>
           </div>
         </details>
 
@@ -874,15 +877,16 @@
       <button type="button" class="btn" data-act="close-glossary">关闭</button>
     </div>
     <dl>
-      <div class="glossary-item"><dt>确认已还</dt><dd>表示这笔钱已经从手头现金里付出去了。点击后系统会从期初现金扣除该笔金额，并把这次还款从未来推演中移除（债务照常减少）。<b>金额是当期应还，不是这张卡的总债务。</b>如果点错，可在账本页“已还款记录”里撤销。</dd></div>
-      <div class="glossary-item"><dt>硬缺口 / 累计缺口</dt><dd>不是“某一个月要还这么多”，而是从今天起累计需要筹措的金额。数字峰值通常出现在最紧的那一个月。</dd></div>
+      <div class="glossary-item"><dt>信用卡账单口径</dt><dd>「本期账单」已经包含本期各笔分期金额。系统只扣一次，不再把「账单 + 分期月供」重复加总。分期明细用于展示「压力什么时候降」，不独立扣款。</dd></div>
+      <div class="glossary-item"><dt>账单未覆盖分期</dt><dd>如果「本期账单」填 0，但有分期明细，说明分期需要单独扣款，系统会按分期扣款日逐笔扣，并从该卡剩余债务中递减。</dd></div>
+      <div class="glossary-item"><dt>待出账单误填</dt><dd>如果「待出账单」接近「总额度−可用额度」，判定为误填总债务，自动忽略。</dd></div>
+      <div class="glossary-item"><dt>确认已还</dt><dd>表示这笔钱已经从手头现金里付出去了。点击后系统会从期初现金扣除该笔金额，并把这次还款从未来推演中移除（债务照常减少）。<b>金额是当期应还，不是这张卡的总债务。</b>如果点错，可在账本页「已还款记录」里撤销。</dd></div>
+      <div class="glossary-item"><dt>硬缺口 / 累计缺口</dt><dd>不是「某一个月要还这么多」，而是从今天起累计需要筹措的金额。数字峰值通常出现在最紧的那一个月。</dd></div>
       <div class="glossary-item"><dt>可协商缺口</dt><dd>现金为负，但主要是柔性债务（朋友借款等）造成的。可以通过协商展期缓解，不算硬性违约压力。</dd></div>
-      <div class="glossary-item"><dt>刚性债务</dt><dd>信用卡、消费贷、分期等必须按时还的债务，是“上岸”的核心目标。</dd></div>
+      <div class="glossary-item"><dt>刚性债务</dt><dd>信用卡、消费贷、分期等必须按时还的债务，是「上岸」的核心目标。</dd></div>
       <div class="glossary-item"><dt>柔性债务</dt><dd>欠朋友、亲戚等可协商的钱。照常计入现金流出，但出现缺口时单独标记。</dd></div>
       <div class="glossary-item"><dt>到期提醒</dt><dd>个人借贷提前 30 天标黄、7 天标红；信用卡提前 7 天标黄、3 天标红；任意债务还款前一天弹窗提醒。</dd></div>
       <div class="glossary-item"><dt>熨平峰谷</dt><dd>对有缺口的月份，通过协商展期、信用卡分期/临时额度、调整扣款日等方式，把峰值压力挪到平缓月份。</dd></div>
-      <div class="glossary-item"><dt>分期月供</dt><dd>指仍在进行中的分期/贷款每期应还额，会随分期到期而减少，是“清零后真正省下来”的部分。</dd></div>
-      <div class="glossary-item"><dt>信用卡负债口径</dt><dd>填了可用额度：总额度 − 可用额度；没填：本期应还 + 待出账单。信用卡分期已含在已用额度内，不重复计算；未覆盖的差额会并入“待出账单”一起还清。</dd></div>
       <div class="glossary-item"><dt>期初现金</dt><dd>今天手里能动用的钱，是还款推演的起点，不是一笔流水账。</dd></div>
     </dl>
   </div>
@@ -1117,9 +1121,8 @@ function estimateUnitMonthly(u) {
 
 function getCurrentPerPeriodTotal(item) {
   if (item.mode === 'credit_card') {
-    const insts = getInsts(item);
-    const instMonthly = +insts.reduce((s, x) => s + n(x.amount), 0).toFixed(2);
-    return +(n(item.billed) + instMonthly).toFixed(2);
+    // 本期账单（已含分期），不再加分期月供
+    return +n(item.billed).toFixed(2);
   }
   const insts = getInsts(item);
   if (insts.length > 0) {
@@ -1207,6 +1210,9 @@ function computePayment(u) {
   };
 }
 
+/* ============================================================
+   构建还款单元 —— 信用卡账单含分期的正确口径
+   ============================================================ */
 function buildUnits(items) {
   const units = [];
   items.filter(i => i.kind === 'expense').forEach(item => {
@@ -1214,24 +1220,29 @@ function buildUnits(items) {
     if (item.mode === 'credit_card') {
       const debt = calcCardDebt(item);
       const billed = n(item.billed);
-      const unbilled = n(item.unbilled);
+      let unbilled = n(item.unbilled);
       const insts = getInsts(item);
-      const instTotal = insts.reduce((s, x) => s + n(x.amount) * n(x.remainingTerms), 0);
 
-      const uncovered = Math.max(0, +(debt - billed - instTotal).toFixed(2));
+      // 本期各笔分期 1 期合计
+      const firstInst = +insts.reduce((s, x) => s + n(x.amount), 0).toFixed(2);
+      // 剩余各笔分期（terms - 1）
+      const futureInst = +insts.reduce((s, x) => s + n(x.amount) * Math.max(0, n(x.remainingTerms) - 1), 0).toFixed(2);
+      const instTotal = +(firstInst + futureInst).toFixed(2);
 
-      let effectiveUnbilled;
-      const unbilledIsInst = insts.length > 0 &&
-        Math.abs(unbilled - instTotal) < Math.max(unbilled * 0.2, 1000);
-      if (unbilledIsInst) {
-        effectiveUnbilled = uncovered;
-      } else {
-        effectiveUnbilled = Math.max(unbilled, uncovered);
+      // 待出账单如果是「总债务」误填，忽略
+      if (insts.length > 0 && debt > 0 && unbilled > 0 && unbilled / debt > 0.8) {
+        unbilled = 0;
       }
-      effectiveUnbilled = +effectiveUnbilled.toFixed(2);
 
-      const needBillUnit = debt > 0 && (billed > 0 || effectiveUnbilled > 0 || insts.length > 0);
-      if (needBillUnit) {
+      // 账单是否已经覆盖分期（billed + unbilled >= 分期总额 90%）
+      const billTotal = billed + unbilled;
+      const billCoversInst = instTotal > 0 && billTotal >= instTotal * 0.9;
+
+      // 未覆盖债务（账单 + 分期都没覆盖的部分）
+      const uncovered = Math.max(0, +(debt - billTotal - instTotal).toFixed(2));
+      const effectiveUnbilled = +(unbilled + uncovered).toFixed(2);
+
+      if (debt > 0) {
         units.push({
           kind: 'cc_bill', itemId: item.id, name: item.name,
           flexible: !!item.flexible, isMortgage: false,
@@ -1239,6 +1250,13 @@ function buildUnits(items) {
           curBilled: billed, curUnbilled: effectiveUnbilled,
           initDebt: debt, remDebt: debt,
           uncovered,
+          // 展示字段
+          displayBilled: billed,
+          displayUnbilled: unbilled,
+          instFirst: firstInst,
+          instFuture: futureInst,
+          instTotal,
+          billCoversInst,
           clearedDate: null, clearedOffset: null,
           sharedDebt: true,
           dueDayAssumed: !n(item.dueDay)
@@ -1254,6 +1272,10 @@ function buildUnits(items) {
           flexible: !!item.flexible, isMortgage: false,
           amount: amt, day: n(ins.day) || n(item.dueDay),
           terms: t, count: 0, finished: false,
+          // 账单已覆盖分期 → 分期只计数不扣款
+          skipPayment: billCoversInst,
+          // 账单未覆盖 + billed > 0 → 第一期已含在账单里，只计数不扣款
+          skipFirst: !billCoversInst && billed > 0,
           initDebt: 0, remDebt: 0,
           shareWith: item.id,
           clearedDate: null, clearedOffset: null
@@ -1380,13 +1402,14 @@ function getUpcomingAlerts() {
     const key = paidKeyOf(u.itemId, dateStr, u.name);
     if (paidKeys.has(key)) return;
 
-    // ★ 修复：信用卡提醒金额 = 当期应还账单 + 该卡活跃分期月供，不再 fallback 到总债务
     let amount = 0;
     if (u.kind === 'cc_bill') {
-      const billed = n(u.curBilled);
-      const instsForCard = units.filter(x => x.kind === 'cc_inst' && x.shareWith === u.itemId && !x.finished);
-      const instMonthly = instsForCard.reduce((s, x) => s + n(x.amount), 0);
-      amount = +(billed + instMonthly).toFixed(2);
+      // 本期账单（已含分期）
+      amount = n(u.curBilled);
+      if (amount <= 0) {
+        // 本期账单为 0，用分期月供作为提醒
+        amount = n(u.instFirst);
+      }
       if (amount <= 0) return;
     } else if (u.kind === 'once') {
       amount = n(u.principal);
@@ -1460,7 +1483,7 @@ function renderAlertBanner(alerts) {
   el.innerHTML = `
     <div class="alert-banner-head">
       <span class="alert-banner-icon">${urgent.length ? '🔴' : '🟡'}</span>
-      <span>${msg} · 合计约 ¥${money0(totalAmt)}（当期应还，非总债务）</span>
+      <span>${msg} · 合计约 ¥${money0(totalAmt)}（本期应还，非总债务）</span>
     </div>
     <div class="alert-banner-list">
       ${alerts.slice(0, 8).map(a => `
@@ -1601,7 +1624,13 @@ function simulateAllTime() {
   activeUnits.forEach(u => {
     const m = estimateUnitMonthly(u);
     if (u.isMortgage) { fixedMortgage += m; return; }
-    if (u.kind === 'cc_bill') return;
+    if (u.kind === 'cc_bill') return;      // 账单是一次性，不算月供
+    if (u.kind === 'cc_inst') {
+      // 分期月供算进"每月压力"（用于展示分期什么时候降）
+      if (u.flexible) fixedFlexible += m;
+      else fixedRigid += m;
+      return;
+    }
     if (u.flexible) fixedFlexible += m;
     else fixedRigid += m;
   });
@@ -1692,17 +1721,27 @@ function simulateAllTime() {
         const maxTerms = n(u.terms);
         const canRun = !u.finished && u.count < maxTerms;
         if (canRun && matchesMonthlyDay(d, u.day)) {
-          const billUnit = activeUnits.find(x => x.kind === 'cc_bill' && x.itemId === u.shareWith);
-          const remainDebt = billUnit ? n(billUnit.remDebt) : 0;
-          if (remainDebt > 0) {
-            pay = Math.min(n(u.amount), remainDebt);
-            principalPart = pay;
-            billUnit.remDebt = Math.max(0, +(billUnit.remDebt - principalPart).toFixed(2));
+          if (u.skipPayment) {
+            // 账单已覆盖分期，只计数不扣款
             u.count++;
             if (u.count >= maxTerms) u.finished = true;
-            hit = true;
+          } else if (u.skipFirst && u.count === 0) {
+            // 第一期已含在本期账单里，只计数不扣款
+            u.count++;
+            if (u.count >= maxTerms) u.finished = true;
           } else {
-            u.finished = true;
+            const billUnit = activeUnits.find(x => x.kind === 'cc_bill' && x.itemId === u.shareWith);
+            const remainDebt = billUnit ? n(billUnit.remDebt) : 0;
+            if (remainDebt > 0) {
+              pay = Math.min(n(u.amount), remainDebt);
+              principalPart = pay;
+              billUnit.remDebt = Math.max(0, +(billUnit.remDebt - principalPart).toFixed(2));
+              u.count++;
+              if (u.count >= maxTerms) u.finished = true;
+              hit = true;
+            } else {
+              u.finished = true;
+            }
           }
         }
 
@@ -2058,12 +2097,32 @@ function render() {
 
       if (billUnit) {
         modeTag = `<span class="pill blue">信用卡</span>`;
-        const billPart = n(billUnit.curBilled);
-        const instPart = g.instMonthly;
         const dueText = billUnit.dueDay ? ` · 每月${billUnit.dueDay}号还` : ' · 未设还款日';
-        meta = `本期账单 ¥${money0(billPart)}${g.instCount ? ` + ${g.instCount}笔分期 ¥${money0(instPart)}/月` : ''}${dueText}`;
-        if (billUnit.uncovered > 0) {
-          meta += `<br/><span class="soft-c">其中 ¥${money0(billUnit.uncovered)} 未填分期明细，按一次性还款计算</span>`;
+        const dBilled = n(billUnit.displayBilled);
+        const dUnbilled = n(billUnit.displayUnbilled);
+        const instFirst = n(billUnit.instFirst);
+        const instCount = g.instCount;
+
+        if (billUnit.billCoversInst && instFirst > 0) {
+          // 账单已含分期，显示账单总额 + 分期明细提示
+          meta = `本期账单 ¥${money0(dBilled)}（含 ${instCount} 笔分期 ¥${money0(instFirst)}）${dueText}`;
+          if (dUnbilled > 0) {
+            meta += `<br/>待出 ¥${money0(dUnbilled)}，下期账单再还`;
+          }
+          meta += `<br/><span class="muted">分期明细见下方，已含在账单里，不重复扣</span>`;
+        } else {
+          // 账单不含分期
+          if (dBilled > 0) {
+            meta = `本期账单 ¥${money0(dBilled)}${dueText}`;
+          } else {
+            meta = `本期无账单${dueText}`;
+          }
+          if (instFirst > 0) {
+            meta += `<br/>本期分期 ¥${money0(instFirst)}（单独扣，共 ${instCount} 笔）`;
+          }
+          if (dUnbilled > 0) {
+            meta += `<br/>待出 ¥${money0(dUnbilled)}，下期还`;
+          }
         }
       } else if (onceUnit) {
         modeTag = `<span class="pill neutral">单次</span>`;
@@ -2097,11 +2156,23 @@ function render() {
 
       const debtVal = billUnit ? n(billUnit.remDebt) : n(g.remDebt);
 
+      // 信用卡分期明细标签（已含在账单里的标绿删除线）
+      let instHtml = '';
+      if (billUnit && g.instCount > 0) {
+        const instUnits = g.units.filter(u => u.kind === 'cc_inst');
+        instHtml = `<div class="sub-inst-wrap">${instUnits.map(u => {
+          const remain = Math.max(0, n(u.terms) - n(u.count));
+          const cls = u.skipPayment ? 'is-paid' : '';
+          return `<span class="sub-inst-tag mono ${cls}">${esc(u.name.split('·')[1] || '分期')} ¥${money0(u.amount)} · 剩 ${remain} 期${u.skipPayment ? ' · 已含账单' : ''}</span>`;
+        }).join('')}</div>`;
+      }
+
       return `
         <div class="item-card ${cardClass}">
           <div style="min-width:0;flex:1;">
             <div>${status}${urgentPill}${modeTag}<span class="item-title">${esc(g.name)}</span></div>
             <div class="item-meta">${meta}</div>
+            ${instHtml}
           </div>
           <div class="item-actions">
             <div class="item-amount mono ${g.flexible ? 'soft-c' : 'neg'}">¥${money0(debtVal)}</div>
@@ -2216,7 +2287,7 @@ function renderPaidRecords() {
       <summary style="color:#1F6E43;">✅ 已还款记录 · ${records.length} 笔 · 合计 ¥${money0(total)}</summary>
       <div class="adv-body" style="margin-top:10px;">
         <div class="smooth-tip" style="margin-bottom:10px;background:#FFF4E5;border-color:#E8CF96;color:#8A5B00;">
-          ⚠️ 已还金额是<b>当期应还</b>，不是该笔债务的总金额。如果之前误点“已还”，可以逐笔撤销，或点下方“撤销全部”。
+          ⚠️ 已还金额是<b>当期应还</b>，不是该笔债务的总金额。如果之前误点「已还」，可以逐笔撤销，或点下方「撤销全部」。
         </div>
         <div class="paid-list">
           ${records.map(r => `
@@ -2300,7 +2371,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
 
   const items = [];
   if (maxHardGap > 0 && worstMonth) {
-    items.push(`<li><span class="ico">🔴</span><span>到 <b>${esc(worstMonth.label)}</b>，累计现金缺口达到峰值 <b class="neg">¥${money0(maxHardGap)}</b>。这不是“一个月要还这么多”，而是从今天起累计需要筹措的总额。</span></li>`);
+    items.push(`<li><span class="ico">🔴</span><span>到 <b>${esc(worstMonth.label)}</b>，累计现金缺口达到峰值 <b class="neg">¥${money0(maxHardGap)}</b>。这不是「一个月要还这么多」，而是从今天起累计需要筹措的总额。</span></li>`);
     if (safeFrom) {
       items.push(`<li><span class="ico">🌤️</span><span>撑过 <b>${esc(safeFrom.label)}</b> 之后，连续多个月都不会再有硬缺口，<b>最难的部分就在眼前</b>。</span></li>`);
     }
@@ -2419,7 +2490,7 @@ function renderLedgerItem(item, urgency) {
       ? `额度 ${money0(total)} · 可用 ${money0(avail)} · <b class="neg">已用 ${money0(debt)}</b>`
       : `<b class="neg">已用 ${money0(debt)}</b>（未填可用额度，按账单计算）`;
 
-    const instMonthly = +insts.reduce((s, x) => s + n(x.amount), 0).toFixed(2);
+    const instFirst = +insts.reduce((s, x) => s + n(x.amount), 0).toFixed(2);
     const instHtml = insts.length
       ? `<div class="sub-inst-wrap">${insts.map((ins, i) =>
           `<span class="sub-inst-tag mono">${esc(ins.name || '分期' + (i + 1))} ¥${money0(ins.amount)} · ${n(ins.day)}号 · 剩${n(ins.remainingTerms)}期</span>`
@@ -2430,7 +2501,7 @@ function renderLedgerItem(item, urgency) {
       <div class="item-card ${urgClass}">
         <div style="min-width:0;flex:1;">
           <div>${urgPill}<span class="pill warn">信用卡</span>${flexibleTag}<span class="pill neutral">${esc(item.member)}</span><span class="item-title">${esc(item.name)}</span></div>
-          <div class="item-meta">账单日 ${n(item.stmtDay) || '未填'} 号 · 还款日 ${n(item.dueDay) || '未填'} 号<br/>${usedLine}<br/>本期应还 <b class="neg">${money0(item.billed)}</b> · 待出 ${money0(item.unbilled)}${insts.length ? ` · 分期月供 <b class="neg">¥${money0(instMonthly)}</b>` : ''}</div>
+          <div class="item-meta">账单日 ${n(item.stmtDay) || '未填'} 号 · 还款日 ${n(item.dueDay) || '未填'} 号<br/>${usedLine}<br/>本期应还 <b class="neg">${money0(item.billed)}</b>${insts.length ? `（已含 ${insts.length} 笔分期 ¥${money0(instFirst)}）` : ''} · 待出 ${money0(item.unbilled)}</div>
           ${instHtml}
           ${item.note ? `<div class="item-meta">${esc(item.note)}</div>` : ''}
         </div>
