@@ -509,7 +509,7 @@
         <div class="card-head">
           <div>
             <div class="card-title" id="payoffTitle">债务清零排期</div>
-            <div class="card-desc">临期可点“确认已还”，从期初现金扣除并跳过该次推演</div>
+            <div class="card-desc">临期可点“确认已还”，金额为当期应还，不是总债务</div>
           </div>
         </div>
         <div id="payoffList" class="stack"></div>
@@ -874,7 +874,7 @@
       <button type="button" class="btn" data-act="close-glossary">关闭</button>
     </div>
     <dl>
-      <div class="glossary-item"><dt>确认已还</dt><dd>表示这笔钱已经从手头现金里付出去了。点击后系统会从期初现金扣除该笔金额，并把这次还款从未来推演中移除（债务照常减少）。可在账本页“已还款记录”里撤销。</dd></div>
+      <div class="glossary-item"><dt>确认已还</dt><dd>表示这笔钱已经从手头现金里付出去了。点击后系统会从期初现金扣除该笔金额，并把这次还款从未来推演中移除（债务照常减少）。<b>金额是当期应还，不是这张卡的总债务。</b>如果点错，可在账本页“已还款记录”里撤销。</dd></div>
       <div class="glossary-item"><dt>硬缺口 / 累计缺口</dt><dd>不是“某一个月要还这么多”，而是从今天起累计需要筹措的金额。数字峰值通常出现在最紧的那一个月。</dd></div>
       <div class="glossary-item"><dt>可协商缺口</dt><dd>现金为负，但主要是柔性债务（朋友借款等）造成的。可以通过协商展期缓解，不算硬性违约压力。</dd></div>
       <div class="glossary-item"><dt>刚性债务</dt><dd>信用卡、消费贷、分期等必须按时还的债务，是“上岸”的核心目标。</dd></div>
@@ -1332,6 +1332,16 @@ function undoPaid(key) {
   render();
 }
 
+function undoAllPaid() {
+  const records = getPaidRecordsForCurrentView();
+  if (!records.length) return;
+  if (!confirm(`确定撤销当前视图下全部 ${records.length} 笔已还款记录吗？\n\n撤销后现金会恢复，推演重新按原始金额算。`)) return;
+  const keys = new Set(records.map(r => r.key));
+  db.paidRecords = (db.paidRecords || []).filter(r => !keys.has(r.key));
+  save();
+  render();
+}
+
 /* ============================================================
    到期提醒
    ============================================================ */
@@ -1370,9 +1380,14 @@ function getUpcomingAlerts() {
     const key = paidKeyOf(u.itemId, dateStr, u.name);
     if (paidKeys.has(key)) return;
 
+    // ★ 修复：信用卡提醒金额 = 当期应还账单 + 该卡活跃分期月供，不再 fallback 到总债务
     let amount = 0;
     if (u.kind === 'cc_bill') {
-      amount = n(u.curBilled) + n(u.curUnbilled) || n(u.initDebt);
+      const billed = n(u.curBilled);
+      const instsForCard = units.filter(x => x.kind === 'cc_inst' && x.shareWith === u.itemId && !x.finished);
+      const instMonthly = instsForCard.reduce((s, x) => s + n(x.amount), 0);
+      amount = +(billed + instMonthly).toFixed(2);
+      if (amount <= 0) return;
     } else if (u.kind === 'once') {
       amount = n(u.principal);
     } else {
@@ -1445,7 +1460,7 @@ function renderAlertBanner(alerts) {
   el.innerHTML = `
     <div class="alert-banner-head">
       <span class="alert-banner-icon">${urgent.length ? '🔴' : '🟡'}</span>
-      <span>${msg} · 合计约 ¥${money0(totalAmt)}</span>
+      <span>${msg} · 合计约 ¥${money0(totalAmt)}（当期应还，非总债务）</span>
     </div>
     <div class="alert-banner-list">
       ${alerts.slice(0, 8).map(a => `
@@ -1477,6 +1492,7 @@ function maybeShowReminderModal(alerts) {
   document.getElementById('reminderBody').innerHTML = `
     <div style="font-size:13.5px;margin-bottom:12px;line-height:1.6;">
       明天（${tomorrowDate}）有 <b class="neg">${tomorrow.length}</b> 笔还款到期，合计约 <b class="neg mono">¥${money0(total)}</b>。
+      <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">金额为当期应还，不是该笔债务的总金额。</div>
     </div>
     <div class="stack">
       ${tomorrow.map(a => `
@@ -1486,7 +1502,7 @@ function maybeShowReminderModal(alerts) {
               <span class="pill ${a.isPersonal ? 'flex' : 'warn'}">${a.isPersonal ? '个人借贷' : '刚性'}</span>
               <span class="item-title">${esc(a.unit.name)}</span>
             </div>
-            <div class="item-meta">还款日 ${esc(a.date)}</div>
+            <div class="item-meta">还款日 ${esc(a.date)} · 本期应还</div>
           </div>
           <div class="item-actions">
             <div class="item-amount mono neg">¥${money0(a.amount)}</div>
@@ -1581,11 +1597,6 @@ function simulateAllTime() {
   initDebtFlexible = +initDebtFlexible.toFixed(2);
   const initialNonMortgageDebt = +(initDebtRigid + initDebtFlexible).toFixed(2);
 
-  // ★ 关键修改：月供拆成三块
-  // fixedRigid   = 分期/贷款（非房贷、非信用卡账单、非可协商）的月供
-  // fixedFlexible= 可协商债务的月供
-  // fixedMortgage= 房贷月供
-  // 信用卡当期账单是一次性，不进入"每月月供"
   let fixedRigid = 0, fixedFlexible = 0, fixedMortgage = 0;
   activeUnits.forEach(u => {
     const m = estimateUnitMonthly(u);
@@ -2074,13 +2085,13 @@ function render() {
       let urgentPill = '';
       let paidBtn = '';
       if (urg) {
-        urgentPill = `<span class="pill ${urg.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urg.daysLeft === 0 ? '今天到期' : urg.daysLeft + '天后到期'}</span>`;
+        urgentPill = `<span class="pill ${urg.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urg.daysLeft === 0 ? '今天到期' : urg.daysLeft + '天后到期'}（本期应还 ¥${money0(urg.amount)}）</span>`;
         paidBtn = `<button class="act-btn-paid" data-act="mark-paid"
           data-item="${esc(urg.itemId)}"
           data-date="${esc(urg.date)}"
           data-amount="${urg.amount}"
           data-name="${esc(urg.unit.name)}"
-          data-member="${esc(urg.member)}">✓ 已还</button>`;
+          data-member="${esc(urg.member)}">✓ 已还 ¥${money0(urg.amount)}</button>`;
       }
       const cardClass = urg ? (urg.level === 'red' ? 'urgent-red' : 'urgent-yellow') : '';
 
@@ -2201,24 +2212,28 @@ function renderPaidRecords() {
   const total = records.reduce((s, r) => s + n(r.amount), 0);
 
   box.innerHTML = `
-    <details class="adv" style="margin-bottom:12px;background:#F3FAF5;border-color:#B8DCC5;">
+    <details class="adv" style="margin-bottom:12px;background:#F3FAF5;border-color:#B8DCC5;" open>
       <summary style="color:#1F6E43;">✅ 已还款记录 · ${records.length} 笔 · 合计 ¥${money0(total)}</summary>
       <div class="adv-body" style="margin-top:10px;">
+        <div class="smooth-tip" style="margin-bottom:10px;background:#FFF4E5;border-color:#E8CF96;color:#8A5B00;">
+          ⚠️ 已还金额是<b>当期应还</b>，不是该笔债务的总金额。如果之前误点“已还”，可以逐笔撤销，或点下方“撤销全部”。
+        </div>
         <div class="paid-list">
           ${records.map(r => `
             <div class="paid-row">
               <div class="paid-row-info">
                 <div class="paid-row-name">${esc(r.name)}</div>
-                <div class="paid-row-meta">${esc(r.date)} · ${esc(r.member)} · 于 ${esc(r.paidAt)} 标记</div>
+                <div class="paid-row-meta">${esc(r.date)} · ${esc(r.member)} · 于 ${esc(r.paidAt)} 标记 · <span class="soft-c">当期应还，非总债务</span></div>
               </div>
               <div class="paid-row-amt pos">¥${money0(r.amount)}</div>
               <button class="paid-row-undo" data-act="undo-paid" data-key="${esc(r.key)}">撤销</button>
             </div>
           `).join('')}
         </div>
-        <div class="smooth-tip" style="margin-top:10px;">
-          已还款金额已从期初现金扣除，未来推演中这笔不再重复扣款。如果点错，点“撤销”即可恢复。
-        </div>
+        <button class="paid-row-undo" data-act="undo-all-paid"
+          style="margin-top:10px;width:100%;padding:10px;font-size:13px;background:var(--accent-soft);color:var(--accent);border-color:#E8C5B8;font-weight:700;">
+          🗑 撤销全部 ${records.length} 笔（误记时一键清空，金额合计 ¥${money0(total)}）
+        </button>
       </div>
     </details>
   `;
@@ -2369,7 +2384,7 @@ function renderConclusion(sim, viewLabel, maxHardGap, maxSoftGap, worstMonth) {
 function renderLedgerItem(item, urgency) {
   const urgClass = urgency ? (urgency.level === 'red' ? 'urgent-red' : 'urgent-yellow') : '';
   const urgPill = urgency
-    ? `<span class="pill ${urgency.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urgency.daysLeft === 0 ? '今天到期' : urgency.daysLeft + '天后'}</span>`
+    ? `<span class="pill ${urgency.level === 'red' ? 'urgent-red' : 'urgent-yellow'}">${urgency.daysLeft === 0 ? '今天到期' : urgency.daysLeft + '天后'} · 本期应还 ¥${money0(urgency.amount)}</span>`
     : '';
 
   if (item.kind === 'income') {
@@ -3166,12 +3181,15 @@ document.addEventListener('click', e => {
       const name = el.dataset.name;
       const member = el.dataset.member || '本人';
       if (!itemId || !date || !name) return;
-      if (!confirm(`确认已还「${name}」¥${money0(amount)}？\n\n这笔金额会从期初现金中扣除，未来推演不再重复扣。`)) return;
+      if (!confirm(`确认已还「${name}」¥${money0(amount)}？\n\n⚠️ 这是本次还款金额，不是这张卡/这笔债务的总金额。\n\n确认后会从期初现金扣除，未来推演不再重复扣。`)) return;
       markAsPaid(itemId, date, amount, name, member);
       break;
     }
     case 'undo-paid':
       undoPaid(el.dataset.key);
+      break;
+    case 'undo-all-paid':
+      undoAllPaid();
       break;
     case 'toggle-month':
       expandedMonthKey = expandedMonthKey === el.dataset.month ? null : el.dataset.month;
