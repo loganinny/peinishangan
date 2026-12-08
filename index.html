@@ -156,7 +156,7 @@
   .seg-btn.active{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.08)}
   .panel{display:none} .panel.active{display:block}
 
-  .two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;margin-bottom:14px}
+  .two-col{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:14px}
   .ledger-col{display:grid;grid-template-columns:1.05fr .95fr;gap:14px}
 
   .legend{display:flex;gap:12px;font-size:12px;color:var(--text-secondary);font-weight:600;flex-wrap:wrap}
@@ -414,7 +414,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 
 
 
-<section class="panel active" id="tab-overview"><div class="alert-banner" id="alertBanner" style="display:none;"></div><div class="quick-actions"><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click()">查看全部账目 / 确认到账</button><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=forecast]').click()">查看未来现金流</button></div>
+<section class="panel active" id="tab-overview"><div class="card" id="dispatchPlan"></div><div class="alert-banner" id="alertBanner" style="display:none;"></div><div class="quick-actions"><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click()">查看全部账目 / 确认到账</button><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=forecast]').click()">查看未来现金流</button></div>
 
 
 
@@ -627,7 +627,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 <div class="mono" id="ccAvailSummary" style="font-size:13px;font-weight:700;color:var(--primary);"></div>
 </div>
 <div id="ccStrategyBody"></div>
-</div><div class="card card-desc" hidden="" id="cardEmpty">当前筛选范围没有信用卡账目。</div></section><section class="panel" id="tab-forecast"><div class="card" id="monthlyScope"></div><div class="card" id="transactionPressure"></div><div class="card" id="cashDiagnostics"></div><div class="card" id="scenarioLab"></div><div class="kpi-grid" id="kpiGrid"></div><div class="card">
+</div><div class="card card-desc" hidden="" id="cardEmpty">当前筛选范围没有信用卡账目。</div></section><section class="panel" id="tab-forecast"><div class="card" id="transactionPressure"></div><div class="card" id="monthlyScope"></div><div class="card" id="cashDiagnostics"></div><div class="card" id="scenarioLab"></div><div class="kpi-grid" id="kpiGrid"></div><div class="card">
 <div class="card-head">
 <div>
 <div class="card-title" id="monthTableTitle">每月现金流与缺口</div>
@@ -2193,6 +2193,24 @@ function renderLedger(sim, alerts){
   `;
 }
 
+function renderDispatch(sim){
+ const box=document.getElementById('dispatchPlan');
+ const events=sim.monthlySummaries.flatMap(m=>m.events).filter(e=>!e.paid&&!e.skipped).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.amt>0)-Number(b.amt>0));
+ const fmt=x=>'¥'+money(x);
+ let bal=sim.startCash;const nodes=[];
+ for(let i=0;i<events.length;i++){const e=events[i],before=bal;bal=Math.round((bal+e.amt)*100)/100;if(e.amt>=0||bal>=0)continue;
+ const gap=-bal,added=Math.max(0,gap-Math.max(0,-before)),next=events.slice(i+1).find(x=>x.amt>0);
+ const flexible=events.slice(0,i+1).filter(x=>x.amt<0&&x.flexible&&x.date>=e.date.slice(0,7)+'-01');
+ const recover=next?events.slice(i+1).findIndex((x,j,a)=>bal+a.slice(0,j+1).reduce((v,y)=>v+y.amt,0)>=0):-1;
+ nodes.push({e,gap,added,next,flexible,recover:recover>=0?events[i+1+recover].date:null});}
+ const months=sim.monthlySummaries.slice(0,12);
+ if(!months.some(m=>m.monthKey===dispatchMonth))dispatchMonth=months[0]?.monthKey||'';
+ const selected=nodes.filter(x=>x.e.date.startsWith(dispatchMonth));
+ box.innerHTML='<div class="card-title">资金调度 · 关键缺口与腾挪方案</div><div class="card-desc">按全部实际计划逐笔推演，承接期初现金及前期缺口；同日先付款后到账。建议均为待确认方案，不自动改账。</div><select class="select-pill" id="dispatchMonth" style="margin:10px 0">'+months.map(m=>'<option value="'+esc(m.monthKey)+'" '+(m.monthKey===dispatchMonth?'selected':'')+'>'+esc(m.label)+'</option>').join('')+'</select><div class="stack">'+(selected.map(x=>'<div class="item-card" style="display:block"><div class="action-row"><b>'+esc(x.e.date)+' · '+esc(x.e.name)+'</b><b class="neg">累计缺 '+fmt(x.gap)+'</b></div><div class="item-meta">本笔应付 '+fmt(-x.e.amt)+' · 新增缺口 '+fmt(x.added)+'</div><div class="item-meta">'+(x.next?'下一笔预计到账：'+esc(x.next.date)+' '+esc(x.next.name)+' '+fmt(x.next.amt):'暂无后续预计到账')+'；'+(x.recover?'原计划预计恢复非负余额：'+esc(x.recover):'预测期内未见恢复非负余额')+'</div><div class="item-meta">'+(x.flexible.length?'可核实协商款：'+x.flexible.map(y=>esc(y.name)+' '+fmt(-y.amt)).join('、')+'。如获同意延期，才可释放对应资金。':'优先核实可提前到账的收入或联系机构询问合规调整方案。')+'</div><div class="item-meta">若其他计划不变，本节点前需补足 '+fmt(x.gap)+'；同一累计缺口不可重复相加。</div></div>').join('')||'<div class="card-desc">该月未发现预计付款缺口。</div>')+'</div><button class="btn-soft" id="dispatchSim" style="margin-top:10px">模拟调整还款日期或新增到账</button>';
+ box.querySelector('#dispatchMonth').onchange=e=>{dispatchMonth=e.target.value;renderDispatch(sim);};
+ box.querySelector('#dispatchSim').onclick=()=>{document.querySelector('.nav-btn[data-tab=forecast]').click();document.getElementById('scenarioLab').scrollIntoView({block:'start'});};
+}
+let dispatchMonth='';
 function renderActionPlan(sim){
  const el=document.getElementById('actionPlan');
  const warnings=sim.items.filter(i=>i.kind==='expense'&&i.isMortgage&&!i.day);
@@ -2276,6 +2294,7 @@ function render(){
   const ctx = {};
 
   renderPool(sim);
+  renderDispatch(sim);
   renderActionPlan(sim);
   renderDiagnostics(sim);
   if(warnings.length)document.getElementById('cashDiagnostics').insertAdjacentHTML('beforeend','<div class="card-desc" style="margin-top:12px"><strong>数据核对提醒</strong><ul>'+warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>');
