@@ -414,7 +414,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 
 
 
-<section class="panel active" id="tab-overview"><div class="card" id="dispatchPlan"></div><div class="alert-banner" id="alertBanner" style="display:none;"></div><div class="quick-actions"><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click()">查看全部账目 / 确认到账</button><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=forecast]').click()">查看未来现金流</button></div>
+<section class="panel active" id="tab-overview"><div class="card" id="dispatchPlan"></div><div class="card" id="debtOverview"></div><div class="alert-banner" id="alertBanner" style="display:none;"></div><div class="quick-actions"><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click()">查看全部账目 / 确认到账</button><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=forecast]').click()">查看未来现金流</button></div>
 
 
 
@@ -2193,6 +2193,21 @@ function renderLedger(sim, alerts){
   `;
 }
 
+function renderDebtOverview(sim){
+ const box=document.getElementById('debtOverview');
+ const groups={card:[],institution:[],personal:[],mortgage:[]};
+ for(const i of sim.items.filter(i=>i.kind==='expense')){
+  const us=sim.units.filter(u=>u.itemId===i.id&&u.kind!=='cc_inst');
+  const key=i.isMortgage?'mortgage':i.mode==='credit_card'?'card':isFlexibleDebt(i)?'personal':'institution';
+  const unknown=key==='mortgage'&&n(i.principal)<=0;
+  const amount=key==='mortgage'?Math.max(0,n(i.principal)):us.reduce((a,u)=>a+n(u.initDebt),0);
+  const note=unknown?'缺剩余本金，未计入合计':key==='card'&&n(i.totalLimit)<=0?'额度缺失，暂按已知债务估算':key==='institution'&&n(i.principal)<=0?'按现有债务模型估算，可能含未来利息':'';
+  groups[key].push({name:i.name,member:i.member,amount,note,unknown});
+ }
+ const sum=k=>groups[k].reduce((a,x)=>a+x.amount,0), rigid=sum('card')+sum('institution'), nonMortgage=rigid+sum('personal'), total=nonMortgage+sum('mortgage'), fmt=x=>'¥'+money(x);
+ const labels={card:'信用卡负债',institution:'机构贷款及分期',personal:'私人借贷',mortgage:'住房贷款剩余本金'};
+ box.innerHTML='<div class="card-title">负债分类汇总 · '+esc(getMember()==='ALL'?'家庭合计':getMember())+'</div><div class="card-desc">随当前成员筛选变化；信用卡分期不另加，房贷使用已登记本金。合计为已知及估算金额，不是银行实时结清报价。</div><div class="snap-row" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">'+[['全部负债',total],['非房贷负债',nonMortgage],['非私人、非房贷负债',rigid]].map(([label,v])=>'<div class="snap-item"><div class="snap-label">'+label+'</div><div class="snap-val mono">'+fmt(v)+'</div></div>').join('')+'</div>'+Object.keys(groups).map(k=>'<details style="margin-top:8px"><summary class="action-row" style="cursor:pointer"><span>'+labels[k]+' · '+groups[k].length+'项</span><b>'+fmt(sum(k))+'</b></summary>'+groups[k].map(x=>'<div class="action-row"><span>'+esc(x.name)+' · '+esc(x.member)+(x.note?' <small>'+esc(x.note)+'</small>':'')+'</span><b>'+ (x.unknown?'待补本金':fmt(x.amount))+'</b></div>').join('')+'</details>').join('')+(groups.mortgage.some(x=>x.unknown)?'<div class="card-desc neg">部分房贷本金缺失，总额不完整。</div>':'');
+}
 function renderDispatch(sim){
  const box=document.getElementById('dispatchPlan');
  const events=sim.monthlySummaries.flatMap(m=>m.events).filter(e=>!e.paid&&!e.skipped).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.amt>0)-Number(b.amt>0));
@@ -2295,6 +2310,7 @@ function render(){
 
   renderPool(sim);
   renderDispatch(sim);
+  renderDebtOverview(sim);
   renderActionPlan(sim);
   renderDiagnostics(sim);
   if(warnings.length)document.getElementById('cashDiagnostics').insertAdjacentHTML('beforeend','<div class="card-desc" style="margin-top:12px"><strong>数据核对提醒</strong><ul>'+warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>');
