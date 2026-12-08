@@ -498,7 +498,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 <div class="field-hint">银行 App 显示的本期账单应还金额。</div>
 </div>
 <div class="f-group" data-mode="credit_card" style="display:none;">
-<label for="eCcUnbilled">待出账单预计总额（含下期分期，元）</label>
+<label for="eCcUnbilled">未出账余额（仅供核对，不计入还款预测，元）</label>
 <input id="eCcUnbilled" inputmode="decimal" step="0.01" type="number" value="0"/>
 <div class="field-hint">下期才出账单的消费。</div>
 </div>
@@ -652,7 +652,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 <ul>
 <li>收入按固定日期到账，不含奖金、提成、失业等波动；</li>
 <li><b>信用卡按当期待还、待出账单及其后各期分期计算（不重复相加）</b>；总额度与可用额度仅用于评估周转缓冲空间与控额红线，不虚增当期应还；</li>
-<li>待出账单（unbilled）在账单日转入本期账单，再在还款日扣款；</li>
+<li>未出账余额仅供核对，不直接计入还款预测；未来账单按剩余固定分期预测，普通消费待实际出账确认；</li>
 <li>房贷月供计入支出，但不计入非房贷债务清零目标；</li>
 <li><b>已还本期</b>：从期初现金扣掉，未来不再重复扣这一期；</li>
 <li><b>跳过本期</b>：仅调整工具内提醒和测算，不等于实际获准延期；</li>
@@ -901,7 +901,7 @@ function openDisk(){return new Promise((resolve,reject)=>{const q=indexedDB.open
 function diskRead(){return new Promise((resolve,reject)=>{const q=disk.transaction('ledger').objectStore('ledger').get('state');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
 function diskWrite(s){return new Promise((resolve,reject)=>{const t=disk.transaction('ledger','readwrite');t.objectStore('ledger').put(s,'state');t.oncomplete=resolve;t.onabort=t.onerror=()=>reject(t.error);});}
 function save(force=false){if(!ready)return;const raw=JSON.stringify(db);if(raw===lastSaved&&!force)return;if(valid(lastSaved)&&raw!==lastSaved)history.unshift({raw:lastSaved,at:Date.now()});history=history.slice(0,7);const state={raw,history:[...history],at:Date.now()};let ok=false;try{localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem(STORAGE_KEY+'_at',String(state.at));ok=true;}catch{}try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{}lastSaved=raw;ledgerStorageStatus(ok?'已保存到本机':'正在尝试数据库保存');if(disk){queue=queue.catch(()=>{}).then(()=>diskWrite(state)).then(()=>ledgerStorageStatus(ok?'已保存 · 双重本地存储':'已保存 · IndexedDB')).catch(()=>ledgerStorageStatus(ok?'已保存 · 数据库备份失败':'保存失败，请导出 JSON'));}else if(!ok)ledgerStorageStatus('保存失败，请导出 JSON');}
-async function initializeStorage(){try{disk=await Promise.race([openDisk(),new Promise((_,reject)=>setTimeout(()=>reject(Error('storage timeout')),1800))]);const s=await Promise.race([diskRead(),new Promise((_,reject)=>setTimeout(()=>reject(Error('read timeout')),1800))]);if(valid(s?.raw)&&(!lastSaved||s.at>Number(readLocal(STORAGE_KEY+'_at')||0))){db=decode(s.raw);lastSaved=s.raw;history=Array.isArray(s.history)?s.history.filter(x=>valid(x.raw)):[];}}catch{disk=null;}ready=true;if(lastSaved){if(!db.poolReset15000)resetPool15000(db);save(true);}else ledgerStorageStatus('未找到本机账本，请导入 JSON 备份');syncCash();render();}
+async function initializeStorage(){try{disk=await Promise.race([openDisk(),new Promise((_,reject)=>setTimeout(()=>reject(Error('storage timeout')),1800))]);const s=await Promise.race([diskRead(),new Promise((_,reject)=>setTimeout(()=>reject(Error('read timeout')),1800))]);if(valid(s?.raw)&&(!lastSaved||s.at>Number(readLocal(STORAGE_KEY+'_at')||0))){db=decode(s.raw);lastSaved=s.raw;history=Array.isArray(s.history)?s.history.filter(x=>valid(x.raw)):[];}}catch{disk=null;}ready=true;if(lastSaved){save(true);}else ledgerStorageStatus('未找到本机账本，请导入 JSON 备份');syncCash();render();}
 const getMember = () => document.getElementById('memberFilter').value;
 const byMember = arr => {
   const m = getMember();
@@ -955,9 +955,9 @@ function aggregateUnit(item, card){
  const stmt=n(item.stmtDay), validCard=card&&stmt>0&&day>0;
  const lastStmt=validCard?(monthDay(0,stmt)<=anchor?0:-1):0;
  const firstMonth=validCard?lastStmt+(day<=stmt?1:0)+(billed>0?0:1):0;
- const first=card?(billed>0?billed:(unbilled>0?unbilled:monthly(0))):(billed||monthly(0));
- const amountAt=k=>k===0?first:(card&&billed>0&&k===1&&unbilled>0?unbilled:monthly(k));
- const length=Math.max(1,card&&billed>0&&unbilled>0?2:1,...insts.map(x=>x.remainingTerms));
+ const first=card?(billed>0?billed:monthly(0)):(billed||monthly(0));
+ const amountAt=k=>k===0?first:monthly(k);
+ const length=Math.max(1,...insts.map(x=>x.remainingTerms));
  const amounts=Array.from({length},(_,k)=>+amountAt(k).toFixed(2));
  const dates=Array.from({length},(_,k)=>day?fmtDate(monthDay(firstMonth+k,day)):'');
  let index=0;
@@ -2488,7 +2488,7 @@ function openEditModal(id){
       <div class="f-group"><label>总额度（元，用于缓冲规划）</label><input type="number" step="0.01" id="edTotal" value="${n(it.totalLimit)}" inputmode="decimal" /></div>
       <div class="f-group"><label>可用额度（元，用于缓冲规划）</label><input type="number" step="0.01" id="edAvail" value="${availVal}" placeholder="可选" inputmode="decimal" /></div>
       <div class="f-group"><label>当期待还总额（含当期分期，元）</label><input type="number" step="0.01" id="edBilled" value="${n(it.billed)}" inputmode="decimal" /></div>
-      <div class="f-group"><label>待出账单预计总额（含下期分期，元）</label><input type="number" step="0.01" id="edUnbilled" value="${n(it.unbilled)}" inputmode="decimal" /></div>
+      <div class="f-group"><label>未出账余额（仅供核对，不计入还款预测，元）</label><input type="number" step="0.01" id="edUnbilled" value="${n(it.unbilled)}" inputmode="decimal" /></div>
       <div class="f-group"><label>账单日</label><input type="number" min="0" max="31" id="edStmtDay" value="${n(it.stmtDay)}" inputmode="numeric" /></div>
       <div class="f-group"><label>最后还款日</label><input type="number" min="0" max="31" id="edDueDay" value="${n(it.dueDay)}" inputmode="numeric" /></div>
       ${flexChk}${instEditor}${commonBot}`;
@@ -2620,7 +2620,7 @@ function importJsonFile(file){
         skipRecords:normalizeRecordList(p?.skipRecords, 'skippedAt'),
         items:p.items.map(normalizeItem)
       };
-      if(!db.poolReset15000) resetPool15000(db);
+      
       save(); syncCash(); render();
       alert('导入成功！');
     }catch{
