@@ -887,34 +887,21 @@ function resetPool15000(target){
   target.poolReset15000=true;
   return target;
 }
-function loadDb(){
-  let raw = localStorage.getItem(STORAGE_KEY);
-  if(!raw) for(const k of LEGACY_KEYS){ const v = localStorage.getItem(k); if(v){ raw = v; break; } }
-  if(!raw) return { ...JSON.parse(JSON.stringify(PRIVATE_SEED)), items: PRIVATE_SEED.items.map(normalizeItem) };
-  try{
-    const p = JSON.parse(raw);
-    return {
-      cashByMember: { '本人': n(p?.cashByMember?.['本人']), '配偶': n(p?.cashByMember?.['配偶']) },
-      poolReset15000: !!p.poolReset15000, poolReceipts: Array.isArray(p.poolReceipts) ? p.poolReceipts : [], poolAnchor: p.poolAnchor || "2026-12-06",
-      paidRecords: normalizeRecordList(p?.paidRecords, 'paidAt'),
-      skipRecords: normalizeRecordList(p?.skipRecords, 'skippedAt'),
-      items: (Array.isArray(p?.items) ? p.items : []).map(normalizeItem)
-    };
-  }catch{
-    return emptyDb();
-  }
-}
-
-let db = loadDb();
-db.poolAnchor ||= "2026-12-06"; db.poolReceipts ||= [];
-let horizon = 'all';
-let activeSeries = [];
-let editingId = null;
-let extendingId = null;
-let expandedMonthKey = null;
-
-const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-if(!db.poolReset15000){resetPool15000(db);try{save();}catch(e){console.warn("资金池校准未能持久保存",e);}}
+const HISTORY_KEY=STORAGE_KEY+'_history';
+let lastSaved=null, disk=null, queue=Promise.resolve(), ready=false, history=[];
+function readLocal(k){try{return localStorage.getItem(k);}catch{return null;}}
+function valid(raw){try{const p=JSON.parse(raw);return !!(p&&Array.isArray(p.items)&&p.cashByMember);}catch{return false;}}
+function decode(raw){const p=JSON.parse(raw);return {...p,items:p.items.map(normalizeItem),paidRecords:normalizeRecordList(p.paidRecords,'paidAt'),skipRecords:normalizeRecordList(p.skipRecords,'skippedAt'),poolReceipts:p.poolReceipts||[],poolAnchor:p.poolAnchor||'2026-12-06'};}
+function loadDb(){try{history=JSON.parse(readLocal(HISTORY_KEY)||'[]').filter(x=>valid(x.raw));}catch{history=[];}for(const k of [STORAGE_KEY,...LEGACY_KEYS]){const raw=readLocal(k);if(valid(raw)){lastSaved=raw;return decode(raw);}}if(history.length){lastSaved=history[0].raw;return decode(lastSaved);}return emptyDb();}
+let db=loadDb();
+db.poolAnchor||='2026-12-06';db.poolReceipts||=[];
+let horizon='all',activeSeries=[],editingId=null,extendingId=null,expandedMonthKey=null;
+function status(s){const el=document.getElementById('storageStatus');if(el)el.textContent=s;}
+function openDisk(){return new Promise((resolve,reject)=>{const q=indexedDB.open('peinishangan_ledger',1);q.onupgradeneeded=()=>q.result.createObjectStore('ledger');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);q.onblocked=()=>reject(Error('blocked'));});}
+function diskRead(){return new Promise((resolve,reject)=>{const q=disk.transaction('ledger').objectStore('ledger').get('state');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
+function diskWrite(s){return new Promise((resolve,reject)=>{const t=disk.transaction('ledger','readwrite');t.objectStore('ledger').put(s,'state');t.oncomplete=resolve;t.onabort=t.onerror=()=>reject(t.error);});}
+function save(force=false){if(!ready)return;const raw=JSON.stringify(db);if(raw===lastSaved&&!force)return;if(valid(lastSaved)&&raw!==lastSaved)history.unshift({raw:lastSaved,at:Date.now()});history=history.slice(0,7);const state={raw,history:[...history],at:Date.now()};let ok=false;try{localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem(STORAGE_KEY+'_at',String(state.at));ok=true;}catch{}try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{}lastSaved=raw;status(ok?'已保存到本机':'正在尝试数据库保存');if(disk){queue=queue.catch(()=>{}).then(()=>diskWrite(state)).then(()=>status(ok?'已保存 · 双重本地存储':'已保存 · IndexedDB')).catch(()=>status(ok?'已保存 · 数据库备份失败':'保存失败，请导出 JSON'));}else if(!ok)status('保存失败，请导出 JSON');}
+async function initializeStorage(){try{disk=await openDisk();const s=await diskRead();if(valid(s?.raw)&&(!lastSaved||s.at>Number(readLocal(STORAGE_KEY+'_at')||0))){db=decode(s.raw);lastSaved=s.raw;history=Array.isArray(s.history)?s.history.filter(x=>valid(x.raw)):[];}}catch{disk=null;}ready=true;if(lastSaved){if(!db.poolReset15000)resetPool15000(db);save(true);}else status('未找到本机账本，请导入 JSON 备份');syncCash();render();}
 const getMember = () => document.getElementById('memberFilter').value;
 const byMember = arr => {
   const m = getMember();
@@ -2601,7 +2588,8 @@ function importJsonFile(file){
   reader.onload = () => {
     try{
       const p = JSON.parse(reader.result);
-      if(!Array.isArray(p.items) || !confirm('导入将覆盖当前账本，确定吗？')) return;
+      if(!valid(reader.result) || !confirm('导入将替换当前账本，旧账本将先导出并保留历史版本。确定吗？')) return;
+      if(lastSaved) exportJson();
       db = {
         cashByMember:{ '本人':n(p?.cashByMember?.['本人']), '配偶':n(p?.cashByMember?.['配偶']) },
         poolReset15000: !!p.poolReset15000, poolReceipts: Array.isArray(p.poolReceipts) ? p.poolReceipts : [], poolAnchor: p.poolAnchor || "2026-12-06",
@@ -2620,7 +2608,8 @@ function importJsonFile(file){
 }
 
 function resetData(){
-  if(!confirm('确定清空所有数据吗？')) return;
+  if(!confirm('确定清空所有数据吗？将先导出当前账本。')) return;
+  exportJson();
   db = emptyDb(); db.poolAnchor=fmtDate(new Date()); db.poolReceipts=[];
   save(); syncCash(); render();
 }
@@ -2732,7 +2721,7 @@ document.addEventListener('click', e => {
 ['cashSelf','cashSpouse'].forEach((inpId, idx) => {
   const memberKey = idx === 0 ? '本人' : '配偶';
   const el = document.getElementById(inpId);
-  el.addEventListener('input', () => { db.cashByMember[memberKey] = n(el.value); updateCashSum(); });
+  el.addEventListener('input', () => { db.cashByMember[memberKey] = n(el.value); updateCashSum(); save(); });
   el.addEventListener('change', () => { save(); render(); });
 });
 
@@ -2774,11 +2763,12 @@ window.addEventListener('resize', () => {
 let lastCalendarDay=fmtDate(new Date());
 function refreshCalendar(){const now=fmtDate(new Date());if(now!==lastCalendarDay){lastCalendarDay=now;render();}}
 setInterval(refreshCalendar,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCalendar();});window.addEventListener('focus',refreshCalendar);
-syncCash();
+document.body.insertAdjacentHTML('beforeend','<div id="storageStatus" role="status" style="position:fixed;top:0;right:0;z-index:9999;background:#253449;color:white;font-size:11px;padding:4px 8px;pointer-events:none">正在恢复账本…</div>');
 switchEntryTab('expense');
 switchExpenseMode();
 switchIncomeFreq();
-render();
+document.body.inert=true;
+initializeStorage().catch(()=>status('恢复失败，请导入备份')).finally(()=>{document.body.inert=false;});
 </script>
 </body>
 </html>
