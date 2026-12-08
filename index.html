@@ -627,7 +627,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 <div class="mono" id="ccAvailSummary" style="font-size:13px;font-weight:700;color:var(--primary);"></div>
 </div>
 <div id="ccStrategyBody"></div>
-</div><div class="card card-desc" hidden="" id="cardEmpty">当前筛选范围没有信用卡账目。</div></section><section class="panel" id="tab-forecast"><div class="card" id="transactionPressure"></div><div class="card" id="cashDiagnostics"></div><div class="card" id="scenarioLab"></div><div class="kpi-grid" id="kpiGrid"></div><div class="card">
+</div><div class="card card-desc" hidden="" id="cardEmpty">当前筛选范围没有信用卡账目。</div></section><section class="panel" id="tab-forecast"><div class="card" id="monthlyScope"></div><div class="card" id="transactionPressure"></div><div class="card" id="cashDiagnostics"></div><div class="card" id="scenarioLab"></div><div class="kpi-grid" id="kpiGrid"></div><div class="card">
 <div class="card-head">
 <div>
 <div class="card-title" id="monthTableTitle">每月现金流与缺口</div>
@@ -1273,7 +1273,7 @@ function simulate(){
         const isSkip = skipKeys.has(key);
 
         if(false && isSkip && !isPaid){
-          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, skipped:true });
+          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, isMortgage:!!u.isMortgage, itemId:u.itemId, skipped:true });
           return;
         }
 
@@ -1283,12 +1283,12 @@ function simulate(){
         }
 
         if(isPaid){
-          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, paid:true });
+          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, isMortgage:!!u.isMortgage, itemId:u.itemId, paid:true });
         } else {
           bal = +(bal - pay).toFixed(2);
           dayOut = +(dayOut + pay).toFixed(2);
           if(u.flexible) daySoftOut = +(daySoftOut + pay).toFixed(2);
-          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible });
+          curMonthObj.events.push({ date:ymd, name:u.name, amt:-pay, flexible:!!u.flexible, isMortgage:!!u.isMortgage, itemId:u.itemId });
         }
       }
 
@@ -2222,6 +2222,23 @@ function renderDiagnostics(sim){
 
 
 let pressureMonth='',pressureOnly=false;
+let monthlyScopeMode='rigid', monthlyScopeRange='6';
+function renderMonthlyScope(sim){
+ const box=document.getElementById('monthlyScope');
+ const modes={rigid:'剔除私人借贷及房贷',all:'全部还款',noPersonal:'剔除私人借贷',noMortgage:'剔除房贷'};
+ const months=sim.monthlySummaries.slice(0,Number(monthlyScopeRange));
+ const rows=months.map(m=>{
+  const ev=m.events.filter(e=>!e.paid&&!e.skipped);
+  const sum=f=>ev.filter(f).reduce((a,e)=>a+Math.abs(e.amt),0);
+  const rigid=sum(e=>e.amt<0&&!e.flexible&&!e.isMortgage), personal=sum(e=>e.amt<0&&e.flexible&&!e.isMortgage), mortgage=sum(e=>e.amt<0&&e.isMortgage), income=sum(e=>e.amt>0);
+  const due=rigid+(['all','noMortgage'].includes(monthlyScopeMode)?personal:0)+(['all','noPersonal'].includes(monthlyScopeMode)?mortgage:0);
+  return {m,rigid,personal,mortgage,income,due,gap:Math.max(0,due-income)};
+ });
+ const fmt=x=>'¥'+money(x);
+ box.innerHTML='<div class="card-title">月度还款压力分类统计</div><div class="card-desc">仅统计预测期内未还、未跳过的应付款；当月缺口为所选应还减当月预计到账，不含期初现金、上月结转及未录入生活费。剔除仅用于测算，不改变实际债务。</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><select class="select-pill" id="monthlyScopeMode">'+Object.entries(modes).map(([k,v])=>'<option value="'+k+'" '+(k===monthlyScopeMode?'selected':'')+'>'+v+'</option>').join('')+'</select><select class="select-pill" id="monthlyScopeRange">'+[3,6,12,24].map(k=>'<option value="'+k+'" '+(String(k)===monthlyScopeRange?'selected':'')+'>未来'+k+'个月</option>').join('')+'</select></div><div class="snap-row" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="snap-item"><div class="snap-label">所选期间累计应还</div><div class="snap-val">'+fmt(rows.reduce((a,r)=>a+r.due,0))+'</div></div><div class="snap-item"><div class="snap-label">单月最高应还</div><div class="snap-val">'+fmt(Math.max(0,...rows.map(r=>r.due)))+'</div></div></div><div class="stack">'+rows.map(r=>'<div class="item-card" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(r.m.label)+(r.m.isPartial?'（剩余期间）':'')+'</b><b class="mono">'+fmt(r.due)+'</b></div><div class="item-meta">刚性 '+fmt(r.rigid)+' · 私人 '+fmt(r.personal)+' · 房贷 '+fmt(r.mortgage)+'</div><div class="item-meta">预计到账 '+fmt(r.income)+' · <span class="'+(r.gap?'neg':'pos')+'">当月收入缺口 '+fmt(r.gap)+'</span></div></div>').join('')+'</div>';
+ box.querySelector('#monthlyScopeMode').onchange=e=>{monthlyScopeMode=e.target.value;renderMonthlyScope(sim);};
+ box.querySelector('#monthlyScopeRange').onchange=e=>{monthlyScopeRange=e.target.value;renderMonthlyScope(sim);};
+}
 function renderTransactionPressure(sim){
  const box=document.getElementById('transactionPressure');
  const months=sim.monthlySummaries; if(!months.length)return;
@@ -2262,6 +2279,7 @@ function render(){
   renderActionPlan(sim);
   renderDiagnostics(sim);
   if(warnings.length)document.getElementById('cashDiagnostics').insertAdjacentHTML('beforeend','<div class="card-desc" style="margin-top:12px"><strong>数据核对提醒</strong><ul>'+warnings.map(w=>'<li>'+esc(w)+'</li>').join('')+'</ul></div>');
+  renderMonthlyScope(sim);
   renderTransactionPressure(sim);
   renderProgress(sim);
   renderKPIs(sim, ctx);
