@@ -896,12 +896,12 @@ function loadDb(){try{history=JSON.parse(readLocal(HISTORY_KEY)||'[]').filter(x=
 let db=loadDb();
 db.poolAnchor||='2026-12-06';db.poolReceipts||=[];
 let horizon='all',activeSeries=[],editingId=null,extendingId=null,expandedMonthKey=null;
-function status(s){const el=document.getElementById('storageStatus');if(el)el.textContent=s;}
+function ledgerStorageStatus(s){const el=document.getElementById('storageStatus');if(el)el.textContent=s;}
 function openDisk(){return new Promise((resolve,reject)=>{const q=indexedDB.open('peinishangan_ledger',1);q.onupgradeneeded=()=>q.result.createObjectStore('ledger');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);q.onblocked=()=>reject(Error('blocked'));});}
 function diskRead(){return new Promise((resolve,reject)=>{const q=disk.transaction('ledger').objectStore('ledger').get('state');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});}
 function diskWrite(s){return new Promise((resolve,reject)=>{const t=disk.transaction('ledger','readwrite');t.objectStore('ledger').put(s,'state');t.oncomplete=resolve;t.onabort=t.onerror=()=>reject(t.error);});}
-function save(force=false){if(!ready)return;const raw=JSON.stringify(db);if(raw===lastSaved&&!force)return;if(valid(lastSaved)&&raw!==lastSaved)history.unshift({raw:lastSaved,at:Date.now()});history=history.slice(0,7);const state={raw,history:[...history],at:Date.now()};let ok=false;try{localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem(STORAGE_KEY+'_at',String(state.at));ok=true;}catch{}try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{}lastSaved=raw;status(ok?'已保存到本机':'正在尝试数据库保存');if(disk){queue=queue.catch(()=>{}).then(()=>diskWrite(state)).then(()=>status(ok?'已保存 · 双重本地存储':'已保存 · IndexedDB')).catch(()=>status(ok?'已保存 · 数据库备份失败':'保存失败，请导出 JSON'));}else if(!ok)status('保存失败，请导出 JSON');}
-async function initializeStorage(){try{disk=await openDisk();const s=await diskRead();if(valid(s?.raw)&&(!lastSaved||s.at>Number(readLocal(STORAGE_KEY+'_at')||0))){db=decode(s.raw);lastSaved=s.raw;history=Array.isArray(s.history)?s.history.filter(x=>valid(x.raw)):[];}}catch{disk=null;}ready=true;if(lastSaved){if(!db.poolReset15000)resetPool15000(db);save(true);}else status('未找到本机账本，请导入 JSON 备份');syncCash();render();}
+function save(force=false){if(!ready)return;const raw=JSON.stringify(db);if(raw===lastSaved&&!force)return;if(valid(lastSaved)&&raw!==lastSaved)history.unshift({raw:lastSaved,at:Date.now()});history=history.slice(0,7);const state={raw,history:[...history],at:Date.now()};let ok=false;try{localStorage.setItem(STORAGE_KEY,raw);localStorage.setItem(STORAGE_KEY+'_at',String(state.at));ok=true;}catch{}try{localStorage.setItem(HISTORY_KEY,JSON.stringify(history));}catch{}lastSaved=raw;ledgerStorageStatus(ok?'已保存到本机':'正在尝试数据库保存');if(disk){queue=queue.catch(()=>{}).then(()=>diskWrite(state)).then(()=>ledgerStorageStatus(ok?'已保存 · 双重本地存储':'已保存 · IndexedDB')).catch(()=>ledgerStorageStatus(ok?'已保存 · 数据库备份失败':'保存失败，请导出 JSON'));}else if(!ok)ledgerStorageStatus('保存失败，请导出 JSON');}
+async function initializeStorage(){try{disk=await Promise.race([openDisk(),new Promise((_,reject)=>setTimeout(()=>reject(Error('storage timeout')),1800))]);const s=await Promise.race([diskRead(),new Promise((_,reject)=>setTimeout(()=>reject(Error('read timeout')),1800))]);if(valid(s?.raw)&&(!lastSaved||s.at>Number(readLocal(STORAGE_KEY+'_at')||0))){db=decode(s.raw);lastSaved=s.raw;history=Array.isArray(s.history)?s.history.filter(x=>valid(x.raw)):[];}}catch{disk=null;}ready=true;if(lastSaved){if(!db.poolReset15000)resetPool15000(db);save(true);}else ledgerStorageStatus('未找到本机账本，请导入 JSON 备份');syncCash();render();}
 const getMember = () => document.getElementById('memberFilter').value;
 const byMember = arr => {
   const m = getMember();
@@ -2293,8 +2293,8 @@ function maybeShowReminder(alerts){
   const tomorrow = alerts.filter(a => a.daysLeft === 1);
   if(!tomorrow.length) return;
   const todayKey = fmtDate(new Date());
-  if(localStorage.getItem(REMINDER_SHOWN_KEY) === todayKey) return;
-  localStorage.setItem(REMINDER_SHOWN_KEY, todayKey);
+  if(readLocal(REMINDER_SHOWN_KEY) === todayKey) return;
+  try{localStorage.setItem(REMINDER_SHOWN_KEY, todayKey);}catch(e){}
 
   const total = tomorrow.reduce((s, a) => s + a.amount, 0);
   const tomorrowDate = fmtDate(new Date(Date.now() + 86400000));
@@ -2791,7 +2791,8 @@ switchEntryTab('expense');
 switchExpenseMode();
 switchIncomeFreq();
 document.body.inert=true;
-initializeStorage().catch(()=>status('恢复失败，请导入备份')).finally(()=>{document.body.inert=false;});
+initializeStorage().catch(e=>{console.error('Ledger startup',e);ledgerStorageStatus('页面初始化异常：'+e.message);}).finally(()=>{document.body.inert=false;});
+setTimeout(()=>{document.body.inert=false;},4000);
 </script>
 </body>
 </html>
