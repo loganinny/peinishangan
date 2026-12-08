@@ -957,8 +957,10 @@ function aggregateUnit(item, card){
  if(card&&billed>0){const match=records.filter(r=>Math.abs(n(r.amount)-billed)<0.01&&r.date.slice(0,7)===fmtDate(anchor).slice(0,7)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(match){const d=new Date(match.date+'T00:00:00');for(let k=0;k<dates.length;k++){const m=new Date(d.getFullYear(),d.getMonth()+k,1);dates[k]=fmtDate(new Date(m.getFullYear(),m.getMonth(),Math.min(day,daysInMonth(m.getFullYear(),m.getMonth()))));}}}
  while(index<amounts.length&&(amounts[index]<=0||records.some(r=>r.date===dates[index])))index++;
 
- const debt=+amounts.slice(index).reduce((a,b)=>a+b,0).toFixed(2);
- return {kind:'aggregate',itemId:item.id,name:item.name,member:item.member,flexible:isFlexibleDebt(item),isMortgage:!!item.isMortgage,day,insts,amounts,dates,index,initialIndex:index,amount:amounts[index]||0,initDebt:debt,remDebt:debt,finished:index>=amounts.length,clearedDate:null,clearedOffset:null};
+ const scheduledDebt=+amounts.slice(index).reduce((a,b)=>a+b,0).toFixed(2);
+ const limitKnown=card&&n(item.totalLimit)>0&&item.availableLimit!=null&&Number.isFinite(Number(item.availableLimit));
+ const debt=card?(limitKnown?+Math.max(0,n(item.totalLimit)-n(item.availableLimit)).toFixed(2):+Math.max(0,billed+unbilled).toFixed(2)):scheduledDebt;
+ return {kind:'aggregate',card,limitKnown,scheduledDebt,itemId:item.id,name:item.name,member:item.member,flexible:isFlexibleDebt(item),isMortgage:!!item.isMortgage,day,insts,amounts,dates,index,initialIndex:index,amount:amounts[index]||0,initDebt:debt,remDebt:debt,finished:index>=amounts.length,clearedDate:null,clearedOffset:null};
 }
 function calcCardDebt(item){return aggregateUnit(item,true).remDebt;}
 function makeCardUnits(item){return [aggregateUnit(item,true)];}
@@ -1161,7 +1163,7 @@ function simulate(){
     if(u.isMortgage || u.kind === 'cc_inst' || n(u.initDebt) <= 0) return false;
     if(u.kind === 'cc_bill') return !u.dueDay && u.insts.length === 0;
     if(u.kind === 'once') return !u.date;
-    return !u.day;
+    return !u.day || (u.card && u.scheduledDebt+0.01<u.initDebt);
   });
 
   const daily90 = [];
@@ -1566,7 +1568,8 @@ function renderKPIs(sim, ctx){
   ctx.maxHardGap = maxHardGap; ctx.maxSoftGap = maxSoftGap; ctx.worstMonth = worstMonth;
 
   let debtClearVal = '—', debtClearSub = '', debtClearCls = 'pos';
-  if(sim.initDebtRigid === 0){ debtClearVal = '已清零'; debtClearSub = '当前没有刚性非房贷债务'; }
+  if(sim.units?.some(u=>u.card&&!u.limitKnown)){ debtClearVal='待核实'; debtClearSub='部分信用卡额度缺失'; }
+  else if(sim.initDebtRigid === 0){ debtClearVal = '已清零'; debtClearSub = '当前没有刚性非房贷债务'; }
   else if(sim.hasUnscheduledDebt){ debtClearVal = '待补扣款日'; debtClearSub = '有债务未设扣款日'; debtClearCls = 'muted'; }
   else if(sim.payoffInfo){ debtClearVal = sim.payoffInfo.label; debtClearSub = `约 ${(sim.payoffInfo.offset / 30).toFixed(1)} 个月后`; }
   else { debtClearVal = '10年内未清零'; debtClearSub = '请核对期数或收入'; debtClearCls = 'neg'; }
@@ -1585,7 +1588,7 @@ function renderKPIs(sim, ctx){
     <div class="kpi-card">
       <div class="kpi-label">当前非房贷债务</div>
       <div class="kpi-val mono neg">¥${money0(sim.initialNonMortgageDebt)}</div>
-      <div class="kpi-sub">刚性 ¥${money0(sim.initDebtRigid)} · 可协商 ¥${money0(sim.initDebtFlexible)}</div>
+      <div class="kpi-sub">刚性 ¥${money0(sim.initDebtRigid)} · 可协商 ¥${money0(sim.initDebtFlexible)}<br>信用卡按占用额度；缺额度暂按已知账单，不代表完整负债</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-label">固定月供后余额（未扣其他生活费）</div>
@@ -1950,7 +1953,7 @@ function renderPayoff(sim, alerts){
           <div class="item-meta">${meta}</div>
         </div>
         <div class="item-actions">
-          <div class="item-amount mono ${g.flexible ? 'soft-c' : 'neg'}">¥${money0(debtVal)}</div>
+          <div class="item-amount mono ${g.flexible ? 'soft-c' : 'neg'}">¥${money0(debtVal)}${g.units.some(u=>u.card&&!u.limitKnown)?'（待核实）':''}</div>
           ${urg ? renderActionButtons(urg) : ''}
         </div>
       </div>`;
