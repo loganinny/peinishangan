@@ -404,7 +404,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 </header>
 <main class="container">
 <div class="nav-bar">
-<div aria-label="主要功能" class="nav-tabs"><button class="nav-btn active" data-tab="overview" type="button">资金与待办</button><button class="nav-btn" data-tab="ledger" type="button">收支账本</button><button class="nav-btn" data-tab="cards" type="button">用卡管理</button><button class="nav-btn" data-tab="forecast" type="button">现金流预测</button></div>
+<div aria-label="主要功能" class="nav-tabs"><button class="nav-btn active" data-tab="overview" type="button">还款调度</button><button class="nav-btn" data-tab="ledger" type="button">收支账本</button><button class="nav-btn" data-tab="cards" type="button">用卡管理</button><button class="nav-btn" data-tab="forecast" type="button">现金流预测</button></div>
 
 </div>
 
@@ -414,7 +414,7 @@ body{background:#f4f6f5} header{padding:10px 16px}.brand-mark{width:34px;height:
 
 
 
-<section class="panel active" id="tab-overview"><div class="card" id="dispatchPlan"></div><div class="card" id="debtOverview"></div><div class="alert-banner" id="alertBanner" style="display:none;"></div><div class="quick-actions"><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click()">查看全部账目 / 确认到账</button><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=forecast]').click()">查看未来现金流</button></div>
+<section class="panel active" id="tab-overview"><div class="card" id="dispatchPlan"></div><details class="card"><summary>负债分类与资产概览</summary><div id="debtOverview"></div></details><div class="alert-banner" id="alertBanner" style="display:none;"></div><div class="quick-actions"><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=ledger]').click()">查看全部账目 / 确认到账</button><button class="btn" onclick="document.querySelector('.nav-btn[data-tab=forecast]').click()">查看未来现金流</button></div>
 
 
 
@@ -2213,22 +2213,38 @@ function renderDebtOverview(sim){
  box.innerHTML='<div class="card-title">负债分类汇总 · '+esc(getMember()==='ALL'?'家庭合计':getMember())+'</div><div class="card-desc">随当前成员筛选变化；信用卡分期不另加，房贷使用已登记本金。合计为已知及估算金额，不是银行实时结清报价。</div><div class="snap-row" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">'+[['全部负债',total],['非房贷负债',nonMortgage],['非私人、非房贷负债',rigid]].map(([label,v])=>'<div class="snap-item"><div class="snap-label">'+label+'</div><div class="snap-val mono">'+fmt(v)+'</div></div>').join('')+'</div>'+chart+Object.keys(groups).map(k=>'<details style="margin-top:8px"><summary class="action-row" style="cursor:pointer"><span>'+labels[k]+' · '+groups[k].length+'项</span><b>'+fmt(sum(k))+'</b></summary>'+groups[k].map(x=>'<div class="action-row"><span>'+esc(x.name)+' · '+esc(x.member)+(x.note?' <small>'+esc(x.note)+'</small>':'')+'</span><b>'+ (x.unknown?'待补本金':fmt(x.amount))+'</b></div>').join('')+'</details>').join('')+(groups.mortgage.some(x=>x.unknown)?'<div class="card-desc neg">部分房贷本金缺失，总额不完整。</div>':'');
 }
 function renderDispatch(sim){
- const box=document.getElementById('dispatchPlan');
- const events=sim.monthlySummaries.flatMap(m=>m.events).filter(e=>!e.paid&&!e.skipped).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.amt>0)-Number(b.amt>0));
- const fmt=x=>'¥'+money(x);
- let bal=sim.startCash;const nodes=[];
- for(let i=0;i<events.length;i++){const e=events[i],before=bal;bal=Math.round((bal+e.amt)*100)/100;if(e.amt>=0||bal>=0)continue;
- const gap=-bal,added=Math.max(0,gap-Math.max(0,-before)),next=events.slice(i+1).find(x=>x.amt>0);
- const flexible=events.slice(0,i+1).filter(x=>x.amt<0&&x.flexible&&x.date>=e.date.slice(0,7)+'-01');
- const recover=next?events.slice(i+1).findIndex((x,j,a)=>bal+a.slice(0,j+1).reduce((v,y)=>v+y.amt,0)>=0):-1;
- nodes.push({e,gap,added,next,flexible,recover:recover>=0?events[i+1+recover].date:null});}
- const months=sim.monthlySummaries.slice(0,12);
+ const box=document.getElementById('dispatchPlan'), fmt=x=>'¥'+money(x), round=x=>Math.round(x*100)/100;
+ const months=sim.monthlySummaries.slice(0,24);
  if(!months.some(m=>m.monthKey===dispatchMonth))dispatchMonth=months[0]?.monthKey||'';
- const selected=nodes.filter(x=>x.e.date.startsWith(dispatchMonth));
- box.innerHTML='<div class="card-title">资金调度 · 关键缺口与腾挪方案</div><div class="card-desc">按全部实际计划逐笔推演，承接期初现金及前期缺口；同日先付款后到账。建议均为待确认方案，不自动改账。</div><select class="select-pill" id="dispatchMonth" style="margin:10px 0">'+months.map(m=>'<option value="'+esc(m.monthKey)+'" '+(m.monthKey===dispatchMonth?'selected':'')+'>'+esc(m.label)+'</option>').join('')+'</select><div class="stack">'+(selected.map(x=>'<div class="item-card" style="display:block"><div class="action-row"><b>'+esc(x.e.date)+' · '+esc(x.e.name)+'</b><b class="neg">累计缺 '+fmt(x.gap)+'</b></div><div class="item-meta">本笔应付 '+fmt(-x.e.amt)+' · 新增缺口 '+fmt(x.added)+'</div><div class="item-meta">'+(x.next?'下一笔预计到账：'+esc(x.next.date)+' '+esc(x.next.name)+' '+fmt(x.next.amt):'暂无后续预计到账')+'；'+(x.recover?'原计划预计恢复非负余额：'+esc(x.recover):'预测期内未见恢复非负余额')+'</div><div class="item-meta">'+(x.flexible.length?'可核实协商款：'+x.flexible.map(y=>esc(y.name)+' '+fmt(-y.amt)).join('、')+'。如获同意延期，才可释放对应资金。':'优先核实可提前到账的收入或联系机构询问合规调整方案。')+'</div><div class="item-meta">若其他计划不变，本节点前需补足 '+fmt(x.gap)+'；同一累计缺口不可重复相加。</div></div>').join('')||'<div class="card-desc">该月未发现预计付款缺口。</div>')+'</div><button class="btn-soft" id="dispatchSim" style="margin-top:10px">模拟调整还款日期或新增到账</button>';
+ const events=sim.monthlySummaries.flatMap(m=>m.events).filter(e=>!e.paid&&!e.skipped).map((e,i)=>({...e,dispatchId:i})).sort((a,b)=>a.date.localeCompare(b.date)||Number(a.amt>0)-Number(b.amt>0));
+ const valid=new Set(events.map(e=>e.dispatchId+'|'+e.date+'|'+e.name+'|'+e.amt));
+ for(const k of Object.keys(dispatchMoves))if(!valid.has(k))delete dispatchMoves[k];
+ const key=e=>e.dispatchId+'|'+e.date+'|'+e.name+'|'+e.amt;
+ const altered=events.map(e=>({...e,date:dispatchMoves[key(e)]||e.date})); 
+ if(dispatchFundingDate&&dispatchFundingAmount>0)altered.push({date:dispatchFundingDate,amt:dispatchFundingAmount,name:'假设资金到账',dispatchId:-1});
+ function calculate(es){
+  let bal=sim.startCash;const days=[];
+  for(const e of es.slice().sort((a,b)=>a.date.localeCompare(b.date)||Number(a.amt>0)-Number(b.amt>0))){
+   let d=days.at(-1);if(!d||d.date!==e.date){d={date:e.date,opening:bal,low:bal,inc:0,out:0,rows:[]};days.push(d);}
+   const before=bal;bal=round(bal+e.amt);d.low=Math.min(d.low,bal);d.closing=bal;d.inc+=Math.max(0,e.amt);d.out+=Math.max(0,-e.amt);d.rows.push({...e,before,after:bal});
+  }return days;
+ }
+ const base=calculate(events), days=calculate(altered), selected=days.filter(d=>d.date.startsWith(dispatchMonth));
+ const opening=selected[0]?.opening??days.filter(d=>d.date<dispatchMonth+'-01').at(-1)?.closing??sim.startCash,closing=selected.at(-1)?.closing??opening;
+ const peak=ds=>Math.max(0,...ds.map(d=>-d.low)), monthPeak=peak(selected), first=selected.find(d=>d.low<0), worst=selected.reduce((a,d)=>!a||d.low<a.low?d:a,null);
+ const candidates=events.filter(e=>e.amt<0&&!e.isMortgage&&e.date<=dispatchMonth+'-31'&&(e.flexible||e.date.startsWith(dispatchMonth)));
+ const active=Object.keys(dispatchMoves).length||dispatchFundingAmount>0&&dispatchFundingDate;
+ box.innerHTML='<div class="card-title">还款调度台 · 重点账单日</div><div class="card-desc">连续现金余额，不按月重置。按账本实际到账日期预测，同日先扣后收；负余额代表尚未落实的资金，不代表可透支。</div><select id="dispatchMonth" class="select-pill" style="margin:12px 0">'+months.map(m=>'<option value="'+esc(m.monthKey)+'" '+(m.monthKey===dispatchMonth?'selected':'')+'>'+esc(m.label)+'</option>').join('')+'</select><div class="snap-row" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr))">'+[['月初余额',opening],['月末余额',closing],['月内最大缺口',-monthPeak]].map(([n,v])=>'<div class="snap-item"><div class="snap-label">'+n+'</div><div class="snap-val '+(v<0?'neg':'pos')+'">'+fmt(v)+'</div></div>').join('')+'</div><div class="card-desc">首次缺口：'+(first?esc(first.date):'无')+'；最低点：'+(worst?esc(worst.date):'无')+'。'+(active?'当前为假设方案，正式账本未变。':'当前为原始计划。')+'</div><div class="stack" style="margin-top:12px">'+selected.map(d=>{
+ const gap=Math.max(0,-d.low), next=days.find(x=>x.date>d.date&&x.inc>0);
+ return '<details class="item-card" style="display:block" '+(gap>0&&d.out>0?'open':'')+'><summary><b>'+esc(d.date)+'</b> · '+(d.out?'应付 '+fmt(d.out):'到账 '+fmt(d.inc))+' · <b class="'+(gap?'neg':'pos')+'">'+(gap?'需补 '+fmt(gap):'资金充足')+'</b></summary><div class="item-meta">日初 '+fmt(d.opening)+' · 日内最低 '+fmt(d.low)+' · 日末 '+fmt(d.closing)+'</div>'+d.rows.map(e=>'<div class="action-row"><span>'+esc(e.name)+' '+(e.amt>0?'+':'-')+fmt(Math.abs(e.amt))+'</span><b class="'+(e.after<0?'neg':'pos')+'">'+fmt(e.after)+'</b></div>').join('')+(gap?'<div class="item-meta">本日前需落实 '+fmt(gap)+'（累计缺口，不重复相加）。'+(next?'下次预计到账 '+esc(next.date)+' '+fmt(next.inc)+'。':'无后续预计到账。')+' 可在下方试算经同意的延期或确定资金。</div>':'')+'</details>';
+ }).join('')+'</div><div class="card-title" style="margin-top:20px">腾挪方案 · 多笔联合试算</div><div class="card-desc">只模拟日期，不取消债务；机构及私人延期均须债权人同意。新增资金若为借款，须另计还款及费用。</div><div class="f-grid" style="margin-top:10px"><div class="f-group"><label>待调整账单</label><select id="dpItem"><option value="">请选择</option>'+candidates.map(e=>'<option value="'+esc(key(e))+'">'+esc(e.date+' '+e.name)+' '+fmt(-e.amt)+'</option>').join('')+'</select></div><div class="f-group"><label>假设新还款日</label><input type="date" id="dpDate"></div></div><button class="btn-soft" id="dpAdd">加入试算</button><div id="dpError" class="neg"></div>'+Object.entries(dispatchMoves).map(([k,v])=>'<div class="action-row"><span>'+esc(events.find(e=>key(e)===k)?.name||'')+' → '+esc(v)+'</span><button class="btn-soft dpRemove" data-key="'+esc(k)+'">撤销</button></div>').join('')+'<div class="f-grid" style="margin-top:10px"><div class="f-group"><label>假设资金到账日</label><input type="date" id="dpFundingDate" value="'+esc(dispatchFundingDate)+'"></div><div class="f-group"><label>金额（元）</label><input type="number" min="0" id="dpFundingAmount" value="'+dispatchFundingAmount+'"></div></div><button class="btn-soft" id="dpFunding">应用到账假设</button> <button class="btn-soft" id="dpReset">清空试算</button><div class="action-row"><span>本月最大缺口：原计划 → 试算</span><b>'+fmt(peak(base.filter(d=>d.date.startsWith(dispatchMonth))))+' → '+fmt(monthPeak)+'</b></div><div class="action-row"><span>未来90天最大缺口</span><b>'+fmt(peak(base.filter(d=>d.date<=fmtDate(new Date(Date.now()+90*86400000)))))+' → '+fmt(peak(days.filter(d=>d.date<=fmtDate(new Date(Date.now()+90*86400000)))))+'</b></div>';
  box.querySelector('#dispatchMonth').onchange=e=>{dispatchMonth=e.target.value;renderDispatch(sim);};
- box.querySelector('#dispatchSim').onclick=()=>{document.querySelector('.nav-btn[data-tab=forecast]').click();document.getElementById('scenarioLab').scrollIntoView({block:'start'});};
+ box.querySelector('#dpAdd').onclick=()=>{const k=box.querySelector('#dpItem').value,v=box.querySelector('#dpDate').value,e=events.find(e=>key(e)===k);if(!e||!v||v<e.date||v>months.at(-1)?.monthKey+'-28'){box.querySelector('#dpError').textContent='请选择账单及预测范围内不早于原日期的新日期。';return;}dispatchMoves[k]=v;renderDispatch(sim);};
+ box.querySelectorAll('.dpRemove').forEach(b=>b.onclick=()=>{delete dispatchMoves[b.dataset.key];renderDispatch(sim);});
+ box.querySelector('#dpFunding').onclick=()=>{const d=box.querySelector('#dpFundingDate').value,v=Number(box.querySelector('#dpFundingAmount').value);if(!d||d<fmtDate(new Date())||!Number.isFinite(v)||v<0){box.querySelector('#dpError').textContent='请填写有效的未来到账日期和金额。';return;}dispatchFundingDate=d;dispatchFundingAmount=v;renderDispatch(sim);};
+ box.querySelector('#dpReset').onclick=()=>{dispatchMoves={};dispatchFundingDate='';dispatchFundingAmount=0;renderDispatch(sim);};
 }
+let dispatchMoves={},dispatchFundingDate='',dispatchFundingAmount=0;
 let dispatchMonth='';
 function renderActionPlan(sim){
  const el=document.getElementById('actionPlan');
